@@ -26,7 +26,11 @@ before(async () => {
   for (let i = 0; i < 100 && !existsSync(ready); i++) await new Promise((r) => { setTimeout(r, 50); });
   ({ port, token } = JSON.parse(readFileSync(ready, 'utf8')) as { port: number; token: string });
 });
-after(() => { child.kill(); rmSync(dir, { recursive: true, force: true }); });
+// Windows keeps the folder locked until the program has really closed
+after(async () => {
+  if (child.exitCode === null && child.signalCode === null) await new Promise<void>((done) => { child.once('exit', () => done()); child.kill(); });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+});
 
 test('only for those who have the key, and only from this computer', async () => {
   assert.equal((await get('/')).code, 403);
