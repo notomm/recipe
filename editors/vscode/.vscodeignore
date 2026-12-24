@@ -1,0 +1,12 @@
+**
+!dist/*.cjs
+!dist/webview.js
+!dist/recipe.mjs
+!media/**
+!syntaxes/**
+!language-configuration.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!TRADEMARKS.md
+!package.json

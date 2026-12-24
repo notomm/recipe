@@ -1,0 +1,39 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Release files belong in GitHub Releases, not in Git
+*.zip
+*.vsix
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Engines
+.godot/
+Binaries/
+Intermediate/
+Saved/
+*.import
+*.uid
+DerivedDataCache/
+
+# Editors and systems
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Made by npm run package
+dist-release/
+editors/vscode/LICENSE
+editors/vscode/TRADEMARKS.md
+editors/vscode/CHANGELOG.md
+
+# Put there by npm run package
+plugins/godot/addons/recipe/bin/
+plugins/unreal/Recipe/Resources/recipe.mjs

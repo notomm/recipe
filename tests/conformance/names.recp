@@ -1,0 +1,66 @@
+# Names that mean something in an engine. They have to keep working, and texts have to show them as written.
+script Names
+enum Side = Left, Right, print, Node, pass, class_
+enum Color = red, green
+var Node = 1
+var Vector3 = 2
+var name = "a"
+var str = 3
+var R = 4
+var _me = 5
+var _me_ = 55
+var name_ = 7
+var _on_start = 8
+var self_ = 6
+var Timer = 7
+var tool = 8
+var match_ = 9
+var pass = 10
+var range = 11
+var size = 12
+var TAU = 5
+var side = Side.print
+var c: Color = Color.green
+event ready(position: int)
+event tree_entered()
+fn _process(delta: int) -> int
+    return delta
+fn queue_free(owner: int = 3) -> int
+    var get = owner
+    return get
+fn show(x: int)
+    var place = x
+    for i in 1 to 2
+        var y = i
+        log(y)
+    for i in 1 to 2
+        var y = i
+        log(y)
+    if x > 0
+        var z = 1
+        log(z)
+    var z = 2
+    log(z + place)
+on start
+    log(Node + Vector3 + str + R + _me + self_ + Timer + tool + match_ + pass + range + size + TAU)
+    log(name + self.name)
+    log(side)
+    log(_me_ + name_ + _on_start)
+    log(c)
+    log([Side.pass, Side.class_])
+    emit ready(3)
+    emit tree_entered()
+    log(_process(2) + queue_free())
+    show(1)
+    var nm = 5
+    log(nm)
+    var rounds = 0
+    while rounds < 2
+        rounds += 1
+    var value = [1]
+    value[0] = value[0] + 1
+    for Tween in 1 to 2 step 0.5
+        log(Tween)
+    var a = list(1, 2)
+    for extends at class_name in a
+        log(extends + class_name)

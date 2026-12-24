@@ -1,0 +1,12 @@
+{
+  "name": "@kitchen-suite/recipe-transpiler-unreal-cpp",
+  "version": "0.6.0",
+  "description": "Recipe to Unreal Engine 5 C++: one UActorComponent per script, plus a small prelude header.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "prelude"],
+  "dependencies": { "@kitchen-suite/recipe-core": "0.6.0" }
+}

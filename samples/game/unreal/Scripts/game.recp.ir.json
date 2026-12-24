@@ -1,0 +1,1179 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "format": "recipe-ir",
+  "version": 1,
+  "script": {
+    "id": "n8beh7hd6u",
+    "kind": "script",
+    "lead": [
+      "# The rules: counts the cheese and the lives, shows the texts, and decides who wins."
+    ],
+    "name": "Game",
+    "body": [
+      {
+        "id": "n56xfc72mf",
+        "kind": "enum",
+        "lead": [
+          ""
+        ],
+        "name": "Stage",
+        "items": [
+          "Title",
+          "Playing",
+          "Over"
+        ]
+      },
+      {
+        "id": "natdlelvck",
+        "kind": "prop",
+        "lead": [
+          ""
+        ],
+        "name": "lives",
+        "value": {
+          "id": "ncqmjjh13q",
+          "kind": "int",
+          "value": "3"
+        },
+        "min": {
+          "id": "nomtv2dr7s",
+          "kind": "int",
+          "value": "1"
+        },
+        "max": {
+          "id": "ns4leeuhze",
+          "kind": "int",
+          "value": "9"
+        }
+      },
+      {
+        "id": "ncxylbmt21",
+        "kind": "prop",
+        "trail": "# points for every life that is left at the end",
+        "name": "life_bonus",
+        "value": {
+          "id": "nyhv287jbi",
+          "kind": "int",
+          "value": "5"
+        }
+      },
+      {
+        "id": "nx288o06vl",
+        "kind": "event",
+        "lead": [
+          ""
+        ],
+        "name": "started",
+        "params": []
+      },
+      {
+        "id": "n3hssmea6e",
+        "kind": "event",
+        "name": "all_eaten",
+        "params": []
+      },
+      {
+        "id": "nnrh41q177",
+        "kind": "event",
+        "name": "ended",
+        "params": [
+          {
+            "id": "n584xs82sz",
+            "kind": "param",
+            "name": "won",
+            "type": {
+              "t": "bool"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n605mz4f82",
+        "kind": "var",
+        "lead": [
+          ""
+        ],
+        "name": "stage",
+        "value": {
+          "id": "nxgfqvm4m0",
+          "kind": "member",
+          "object": {
+            "id": "nbdw97vcng",
+            "kind": "ref",
+            "name": "Stage"
+          },
+          "name": "Title"
+        }
+      },
+      {
+        "id": "nou0f3j71t",
+        "kind": "var",
+        "name": "score",
+        "value": {
+          "id": "ngqgnsgku4",
+          "kind": "int",
+          "value": "0"
+        }
+      },
+      {
+        "id": "nkufd66p0m",
+        "kind": "var",
+        "name": "eaten",
+        "value": {
+          "id": "n2cthswa1r",
+          "kind": "int",
+          "value": "0"
+        }
+      },
+      {
+        "id": "n2easfpl5q",
+        "kind": "var",
+        "name": "total",
+        "value": {
+          "id": "n5ytxaip72",
+          "kind": "int",
+          "value": "0"
+        }
+      },
+      {
+        "id": "nes0sazu5a",
+        "kind": "var",
+        "name": "seconds",
+        "value": {
+          "id": "njaztq49nq",
+          "kind": "float",
+          "value": "0.0"
+        }
+      },
+      {
+        "id": "ni9l3lv1rx",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "start",
+        "args": [],
+        "body": [
+          {
+            "id": "nqjwzy3i9w",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nblh1lmjbb",
+              "kind": "ref",
+              "name": "total"
+            },
+            "value": {
+              "id": "nnmoz7rjep",
+              "kind": "member",
+              "object": {
+                "id": "nzqygpush2",
+                "kind": "call",
+                "name": "find_all",
+                "args": [
+                  {
+                    "id": "n485l218ol",
+                    "kind": "text",
+                    "value": "cheese"
+                  }
+                ]
+              },
+              "name": "count"
+            }
+          },
+          {
+            "id": "n8rwhv90qt",
+            "kind": "do",
+            "call": {
+              "id": "nn18u6573f",
+              "kind": "call",
+              "name": "show_status",
+              "args": []
+            }
+          },
+          {
+            "id": "ns5n58lge9",
+            "kind": "do",
+            "call": {
+              "id": "nxuj6l41yv",
+              "kind": "call",
+              "name": "say",
+              "args": [
+                {
+                  "id": "n80tekswl1",
+                  "kind": "text",
+                  "value": "MIDNIGHT SNACK"
+                },
+                {
+                  "id": "nxftp1v24j",
+                  "kind": "text",
+                  "value": "Eat all the cheese, then run back to your hole.\nArrows or WASD: run    Space: dash\nPress Space to start"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "ny39t1wicg",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "tick",
+        "args": [
+          "dt"
+        ],
+        "body": [
+          {
+            "id": "ny2cssco4a",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nza1y9790l",
+                "kind": "branch",
+                "cond": {
+                  "id": "nbhsmqu3ie",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "ne7tu5acri",
+                    "kind": "ref",
+                    "name": "stage"
+                  },
+                  "right": {
+                    "id": "nsgh6kpj0j",
+                    "kind": "member",
+                    "object": {
+                      "id": "n0hbzydjyt",
+                      "kind": "ref",
+                      "name": "Stage"
+                    },
+                    "name": "Playing"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nsix2dkp7l",
+                    "kind": "assign",
+                    "op": "+=",
+                    "target": {
+                      "id": "n3t3xbbn7u",
+                      "kind": "ref",
+                      "name": "seconds"
+                    },
+                    "value": {
+                      "id": "nmc817cm6u",
+                      "kind": "ref",
+                      "name": "dt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n3gaq24uaa",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "press",
+        "filter": "jump",
+        "args": [],
+        "body": [
+          {
+            "id": "nff6jo62ci",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "njkgz1gc2y",
+                "kind": "branch",
+                "cond": {
+                  "id": "n0m00il5qc",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "npmqq2airm",
+                    "kind": "ref",
+                    "name": "stage"
+                  },
+                  "right": {
+                    "id": "nonlzswtba",
+                    "kind": "member",
+                    "object": {
+                      "id": "nd5kb6g0hb",
+                      "kind": "ref",
+                      "name": "Stage"
+                    },
+                    "name": "Title"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nvhysj9xhv",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "nqwvue207q",
+                      "kind": "ref",
+                      "name": "stage"
+                    },
+                    "value": {
+                      "id": "np1ek1vgvr",
+                      "kind": "member",
+                      "object": {
+                        "id": "nnyiwkstee",
+                        "kind": "ref",
+                        "name": "Stage"
+                      },
+                      "name": "Playing"
+                    }
+                  },
+                  {
+                    "id": "n5a3n0ito6",
+                    "kind": "do",
+                    "call": {
+                      "id": "nknipvctea",
+                      "kind": "call",
+                      "name": "hush",
+                      "args": []
+                    }
+                  },
+                  {
+                    "id": "nyrd0u7ta5",
+                    "kind": "emit",
+                    "event": "started",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "id": "nvjp15ay1g",
+                "kind": "branch",
+                "cond": {
+                  "id": "nhzal5u1a8",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "noc5e7ttvs",
+                    "kind": "ref",
+                    "name": "stage"
+                  },
+                  "right": {
+                    "id": "nv9agobmt9",
+                    "kind": "member",
+                    "object": {
+                      "id": "nt29gmpeu6",
+                      "kind": "ref",
+                      "name": "Stage"
+                    },
+                    "name": "Over"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "n8s65k0wnt",
+                    "kind": "do",
+                    "call": {
+                      "id": "noitb562ch",
+                      "kind": "call",
+                      "name": "restart_level",
+                      "args": []
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nd0gdbhcth",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Cheese",
+        "event": "eaten",
+        "args": [
+          "points"
+        ],
+        "body": [
+          {
+            "id": "nvdbf5jh9i",
+            "kind": "assign",
+            "op": "+=",
+            "target": {
+              "id": "n2lulu9xpq",
+              "kind": "ref",
+              "name": "score"
+            },
+            "value": {
+              "id": "nk48bu6bl6",
+              "kind": "ref",
+              "name": "points"
+            }
+          },
+          {
+            "id": "nm2rc79nem",
+            "kind": "assign",
+            "op": "+=",
+            "target": {
+              "id": "ngaie4gaaz",
+              "kind": "ref",
+              "name": "eaten"
+            },
+            "value": {
+              "id": "n8h5x1o6lh",
+              "kind": "int",
+              "value": "1"
+            }
+          },
+          {
+            "id": "nrf811cj95",
+            "kind": "do",
+            "call": {
+              "id": "nm1j7094ej",
+              "kind": "call",
+              "name": "show_status",
+              "args": []
+            }
+          },
+          {
+            "id": "ng9co196cs",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nxe6gqaxdd",
+                "kind": "branch",
+                "cond": {
+                  "id": "nwim5io00b",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "nxg1iqt0r9",
+                    "kind": "ref",
+                    "name": "eaten"
+                  },
+                  "right": {
+                    "id": "niwnzmjzyv",
+                    "kind": "ref",
+                    "name": "total"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nvr7jgc8jm",
+                    "kind": "emit",
+                    "event": "all_eaten",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n4hwbyoykp",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Cat",
+        "event": "caught",
+        "args": [],
+        "body": [
+          {
+            "id": "nu01w61d5r",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "ndnv1cbx4w",
+                "kind": "branch",
+                "cond": {
+                  "id": "n9eg0n28rb",
+                  "kind": "binary",
+                  "op": "!=",
+                  "left": {
+                    "id": "njjtvd5pua",
+                    "kind": "ref",
+                    "name": "stage"
+                  },
+                  "right": {
+                    "id": "n49qngufex",
+                    "kind": "member",
+                    "object": {
+                      "id": "n078qsny20",
+                      "kind": "ref",
+                      "name": "Stage"
+                    },
+                    "name": "Playing"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "n5h9qeq8tn",
+                    "kind": "return"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nserhlt7ip",
+            "kind": "assign",
+            "op": "-=",
+            "target": {
+              "id": "niw536v19l",
+              "kind": "ref",
+              "name": "lives"
+            },
+            "value": {
+              "id": "nti9ql8yg9",
+              "kind": "int",
+              "value": "1"
+            }
+          },
+          {
+            "id": "n8jh5b5fic",
+            "kind": "do",
+            "call": {
+              "id": "n3r8bcxnon",
+              "kind": "call",
+              "name": "show_status",
+              "args": []
+            }
+          },
+          {
+            "id": "nycf9lakfb",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nrpr3g5uyw",
+                "kind": "branch",
+                "cond": {
+                  "id": "n3wxii4a98",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "ncd9ic1v06",
+                    "kind": "ref",
+                    "name": "lives"
+                  },
+                  "right": {
+                    "id": "n1vu1ojlgj",
+                    "kind": "int",
+                    "value": "0"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nxhs0b3omg",
+                    "kind": "do",
+                    "call": {
+                      "id": "n5m5qdluw2",
+                      "kind": "call",
+                      "name": "finish",
+                      "args": [
+                        {
+                          "id": "n1l9xxupqp",
+                          "kind": "bool",
+                          "value": false
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ntmhwon2x4",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Hole",
+        "event": "reached",
+        "args": [],
+        "body": [
+          {
+            "id": "n9dwurjr0z",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nrtbcgakg2",
+                "kind": "branch",
+                "cond": {
+                  "id": "n5f70ncxps",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "nu8cq452rs",
+                    "kind": "ref",
+                    "name": "stage"
+                  },
+                  "right": {
+                    "id": "n8jiqfsvqo",
+                    "kind": "member",
+                    "object": {
+                      "id": "nj0mba8auh",
+                      "kind": "ref",
+                      "name": "Stage"
+                    },
+                    "name": "Playing"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nm4b5iewa5",
+                    "kind": "assign",
+                    "op": "+=",
+                    "target": {
+                      "id": "nghshh8x6n",
+                      "kind": "ref",
+                      "name": "score"
+                    },
+                    "value": {
+                      "id": "nbv5j1ueyn",
+                      "kind": "binary",
+                      "op": "*",
+                      "left": {
+                        "id": "ncru436amg",
+                        "kind": "ref",
+                        "name": "lives"
+                      },
+                      "right": {
+                        "id": "npwa4ofx95",
+                        "kind": "ref",
+                        "name": "life_bonus"
+                      }
+                    }
+                  },
+                  {
+                    "id": "ntbmqb27nh",
+                    "kind": "do",
+                    "call": {
+                      "id": "nb9pdfx0x5",
+                      "kind": "call",
+                      "name": "show_status",
+                      "args": []
+                    }
+                  },
+                  {
+                    "id": "nnlkliz7jz",
+                    "kind": "do",
+                    "call": {
+                      "id": "ncmibdu327",
+                      "kind": "call",
+                      "name": "finish",
+                      "args": [
+                        {
+                          "id": "nwcuhnl4qv",
+                          "kind": "bool",
+                          "value": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nchx713gec",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "finish",
+        "params": [
+          {
+            "id": "nzzq4a14jw",
+            "kind": "param",
+            "name": "won",
+            "type": {
+              "t": "bool"
+            }
+          }
+        ],
+        "body": [
+          {
+            "id": "niz33k6et0",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "n87v4i5abn",
+              "kind": "ref",
+              "name": "stage"
+            },
+            "value": {
+              "id": "nwycz9l5w5",
+              "kind": "member",
+              "object": {
+                "id": "nlb2yeinat",
+                "kind": "ref",
+                "name": "Stage"
+              },
+              "name": "Over"
+            }
+          },
+          {
+            "id": "nzm0xh3ybq",
+            "kind": "var",
+            "name": "title",
+            "value": {
+              "id": "nqcetm8mt2",
+              "kind": "text",
+              "value": "CAUGHT!"
+            }
+          },
+          {
+            "id": "nx8xt9fztf",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nputw1bphr",
+                "kind": "branch",
+                "cond": {
+                  "id": "npf1r910rc",
+                  "kind": "ref",
+                  "name": "won"
+                },
+                "body": [
+                  {
+                    "id": "nidf7mre9q",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "nzx53l69r2",
+                      "kind": "ref",
+                      "name": "title"
+                    },
+                    "value": {
+                      "id": "nzwc4u9fsy",
+                      "kind": "text",
+                      "value": "HOME SAFE!"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nho41jlwp6",
+            "kind": "do",
+            "call": {
+              "id": "n1xna63z9r",
+              "kind": "call",
+              "name": "say",
+              "args": [
+                {
+                  "id": "npkvofb61g",
+                  "kind": "ref",
+                  "name": "title"
+                },
+                {
+                  "id": "nclufk94fq",
+                  "kind": "interp",
+                  "parts": [
+                    {
+                      "id": "ny5j808myx",
+                      "kind": "text",
+                      "value": "Score "
+                    },
+                    {
+                      "id": "nnp2edno41",
+                      "kind": "ref",
+                      "name": "score"
+                    },
+                    {
+                      "id": "nby7l7p2kr",
+                      "kind": "text",
+                      "value": "    Time "
+                    },
+                    {
+                      "id": "nfzskxs1f6",
+                      "kind": "call",
+                      "name": "round",
+                      "args": [
+                        {
+                          "id": "nbo5qqb6gp",
+                          "kind": "ref",
+                          "name": "seconds"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "nplz1aifeq",
+                      "kind": "text",
+                      "value": " s\nPress Space to play again"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "nsqhtvi258",
+            "kind": "emit",
+            "event": "ended",
+            "args": [
+              {
+                "id": "nx03clxjrx",
+                "kind": "ref",
+                "name": "won"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n91ytp5o5w",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "show_status",
+        "params": [],
+        "body": [
+          {
+            "id": "ne7kbb5f5j",
+            "kind": "do",
+            "call": {
+              "id": "n9l4ng743j",
+              "kind": "call",
+              "name": "show_on",
+              "args": [
+                {
+                  "id": "ni51xli8i3",
+                  "kind": "text",
+                  "value": "status"
+                },
+                {
+                  "id": "n5lg9utyjn",
+                  "kind": "interp",
+                  "parts": [
+                    {
+                      "id": "naegdnkfzl",
+                      "kind": "text",
+                      "value": "Cheese "
+                    },
+                    {
+                      "id": "nrzqipkk37",
+                      "kind": "ref",
+                      "name": "eaten"
+                    },
+                    {
+                      "id": "n9bi36zsz7",
+                      "kind": "text",
+                      "value": " of "
+                    },
+                    {
+                      "id": "nqeko5i38n",
+                      "kind": "ref",
+                      "name": "total"
+                    },
+                    {
+                      "id": "nv70hbptjq",
+                      "kind": "text",
+                      "value": "    Lives "
+                    },
+                    {
+                      "id": "nd2bdnxu66",
+                      "kind": "ref",
+                      "name": "lives"
+                    },
+                    {
+                      "id": "n90am11ijj",
+                      "kind": "text",
+                      "value": "    Score "
+                    },
+                    {
+                      "id": "n31iloeltt",
+                      "kind": "ref",
+                      "name": "score"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "nnirx7exrc",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# The big text in the middle, on its dark panel."
+        ],
+        "name": "say",
+        "params": [
+          {
+            "id": "n31hyc3y3b",
+            "kind": "param",
+            "name": "title",
+            "type": {
+              "t": "text"
+            }
+          },
+          {
+            "id": "noxqmn9m3f",
+            "kind": "param",
+            "name": "words",
+            "type": {
+              "t": "text"
+            }
+          }
+        ],
+        "body": [
+          {
+            "id": "n0r0gbezds",
+            "kind": "do",
+            "call": {
+              "id": "nujkjrkeye",
+              "kind": "call",
+              "name": "show_on",
+              "args": [
+                {
+                  "id": "nahe15dctd",
+                  "kind": "text",
+                  "value": "title"
+                },
+                {
+                  "id": "nri3avzlyx",
+                  "kind": "ref",
+                  "name": "title"
+                }
+              ]
+            }
+          },
+          {
+            "id": "nycszwg2lc",
+            "kind": "do",
+            "call": {
+              "id": "nrsra20v5l",
+              "kind": "call",
+              "name": "show_on",
+              "args": [
+                {
+                  "id": "n9fn4a6fou",
+                  "kind": "text",
+                  "value": "words"
+                },
+                {
+                  "id": "nim3vnf1oj",
+                  "kind": "ref",
+                  "name": "words"
+                }
+              ]
+            }
+          },
+          {
+            "id": "nbj3st5lmw",
+            "kind": "each",
+            "names": [
+              "part"
+            ],
+            "source": {
+              "id": "njk64roac8",
+              "kind": "call",
+              "name": "find_all",
+              "args": [
+                {
+                  "id": "nwh0o40du1",
+                  "kind": "text",
+                  "value": "message"
+                }
+              ]
+            },
+            "body": [
+              {
+                "id": "nepzd146u5",
+                "kind": "do",
+                "call": {
+                  "id": "naq929nmx3",
+                  "kind": "call",
+                  "name": "set_visible",
+                  "words": "joined",
+                  "args": [
+                    {
+                      "id": "nmn4u7m3id",
+                      "kind": "ref",
+                      "name": "part"
+                    },
+                    {
+                      "id": "nyo37t3v8q",
+                      "kind": "bool",
+                      "value": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ntwm66ipqb",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "hush",
+        "params": [],
+        "body": [
+          {
+            "id": "n04z6mynus",
+            "kind": "each",
+            "names": [
+              "part"
+            ],
+            "source": {
+              "id": "nvcn0o1fla",
+              "kind": "call",
+              "name": "find_all",
+              "args": [
+                {
+                  "id": "nznvu9n2nn",
+                  "kind": "text",
+                  "value": "message"
+                }
+              ]
+            },
+            "body": [
+              {
+                "id": "nmnkkm6jlu",
+                "kind": "do",
+                "call": {
+                  "id": "nw9tpvddv4",
+                  "kind": "call",
+                  "name": "set_visible",
+                  "words": "joined",
+                  "args": [
+                    {
+                      "id": "na54uebd1e",
+                      "kind": "ref",
+                      "name": "part"
+                    },
+                    {
+                      "id": "n952zxuy2m",
+                      "kind": "bool",
+                      "value": false
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nmw53wss8o",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "show_on",
+        "params": [
+          {
+            "id": "nq2q4sayke",
+            "kind": "param",
+            "name": "tag",
+            "type": {
+              "t": "text"
+            }
+          },
+          {
+            "id": "n9qur09g9u",
+            "kind": "param",
+            "name": "words",
+            "type": {
+              "t": "text"
+            }
+          }
+        ],
+        "body": [
+          {
+            "id": "nwa8dp28fv",
+            "kind": "var",
+            "name": "label",
+            "value": {
+              "id": "nf67vwlhd6",
+              "kind": "call",
+              "name": "find",
+              "args": [
+                {
+                  "id": "n26v75anhc",
+                  "kind": "ref",
+                  "name": "tag"
+                }
+              ]
+            }
+          },
+          {
+            "id": "nl0oh8eexo",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nqd6p7yo2h",
+                "kind": "branch",
+                "cond": {
+                  "id": "na9fa0xp9r",
+                  "kind": "binary",
+                  "op": "!=",
+                  "left": {
+                    "id": "n2ebo2bt2k",
+                    "kind": "ref",
+                    "name": "label"
+                  },
+                  "right": {
+                    "id": "naqx9kp0mq",
+                    "kind": "none"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nkjcrdil8s",
+                    "kind": "do",
+                    "call": {
+                      "id": "nbnuef5z67",
+                      "kind": "call",
+                      "name": "set_text",
+                      "words": "joined",
+                      "args": [
+                        {
+                          "id": "nuxa6tf8rp",
+                          "kind": "ref",
+                          "name": "label"
+                        },
+                        {
+                          "id": "nb5988s04d",
+                          "kind": "ref",
+                          "name": "words"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {},
+    "frames": []
+  }
+}

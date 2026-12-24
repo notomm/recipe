@@ -1,0 +1,7 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "",
+  "Category": "",
+  "Description": "Smallest project that compiles the C++ Recipe writes.",
+  "Modules": [{ "Name": "RecipeFixture", "Type": "Runtime", "LoadingPhase": "Default" }]
+}

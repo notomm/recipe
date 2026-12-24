@@ -1,0 +1,12 @@
+{
+  "name": "@kitchen-suite/recipe-transpiler-csharp",
+  "version": "0.6.0",
+  "description": "Recipe to C# for Godot 4 .NET: one node class per Recipe script, plus a small prelude.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "prelude"],
+  "dependencies": { "@kitchen-suite/recipe-core": "0.6.0" }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@kitchen-suite/recipe-lsp",
+  "version": "0.6.0",
+  "description": "The Recipe language server, for VS Code and any other editor that speaks the Language Server Protocol.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": { ".": { "types": "./dist/server.d.ts", "default": "./dist/server.js" } },
+  "files": ["dist"],
+  "dependencies": {
+    "@kitchen-suite/recipe-core": "0.6.0",
+    "@kitchen-suite/recipe-language": "0.6.0",
+    "vscode-languageserver": "^11.0.2",
+    "vscode-languageserver-textdocument": "^1.0.12"
+  }
+}

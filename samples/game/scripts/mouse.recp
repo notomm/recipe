@@ -1,0 +1,52 @@
+# The player: runs with the keys, and dashes past a cat with the jump button.
+script Mouse
+
+prop speed = 4.2 in 0 to 20  # metres per second
+prop dash_speed = 11.0 in 0 to 40
+prop dash_time = 0.16  # seconds
+prop dash_wait = 1.5  # seconds until the next dash
+prop ease = 18.0  # higher = starts and stops faster
+
+event dashed()
+
+var playing = false
+var home = vec3(0, 0, 0)
+var velocity = vec3(0, 0, 0)
+var dash_left = 0.0
+var wait_left = 0.0
+
+on start
+    home = self.pos
+
+on Game.started
+    playing = true
+
+on Game.ended
+    playing = false
+
+# Caught, but with a life left: back to the hole.
+on Cat.caught
+    self.pos = home
+    velocity = vec3(0, 0, 0)
+    dash_left = 0
+
+on press "jump"
+    if playing and wait_left <= 0 and velocity.length > meters(1)
+        dash_left = dash_time
+        wait_left = dash_wait
+        emit dashed()
+
+on tick(dt)
+    if not playing
+        return
+    wait_left = max(0, wait_left - dt)
+
+    var wish = from_ground(direction_from_keys("left", "right", "back", "forward"))
+    if dash_left > 0
+        dash_left -= dt
+        velocity = self.forward * meters(dash_speed)
+    else
+        velocity = smooth_to(velocity to wish * meters(speed) at ease)
+        if wish.length > 0
+            look_at(self.pos + wish)
+    move(velocity * dt)

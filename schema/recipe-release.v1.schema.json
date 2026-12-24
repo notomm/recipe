@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-release.v1.schema.json",
+  "title": "Recipe release (suite/recipe-release.json)",
+  "type": "object",
+  "required": ["format", "version", "release"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "format": { "const": "recipe-release" },
+    "version": { "const": 1 },
+    "release": {
+      "type": "object",
+      "required": ["id", "name", "description", "repository", "accent", "file_types", "version", "published", "min_suite_version", "engines", "assets", "checksums"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "const": "recipe" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "repository": { "type": "string" },
+        "accent": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "description": "The colour of Recipe's tile in the Manager." },
+        "file_types": { "type": "array", "items": { "type": "string", "pattern": "^\\.[a-z]+$" } },
+        "version": { "$ref": "#/$defs/semver" },
+        "published": { "type": ["string", "null"], "description": "Date and time (ISO 8601). null before the release." },
+        "min_suite_version": { "$ref": "#/$defs/semver" },
+        "engines": {
+          "type": "object",
+          "required": ["godot", "unreal"],
+          "additionalProperties": false,
+          "properties": { "godot": { "$ref": "#/$defs/engine" }, "unreal": { "$ref": "#/$defs/engine" } }
+        },
+        "assets": {
+          "type": "object",
+          "propertyNames": { "pattern": "^(cli-(windows|macos|linux)-(x64|arm64)|vscode|godot-addon|unreal-plugin-ue5\\.[0-9]+)$" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["file", "sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "file": { "type": "string", "pattern": "^recipe-[A-Za-z0-9.-]+\\.(zip|vsix)$" },
+              "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "checksums": { "const": "SHA256SUMS.txt" }
+      }
+    }
+  },
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "engine": {
+      "type": "object",
+      "required": ["min", "tested"],
+      "additionalProperties": false,
+      "properties": { "min": { "type": "string" }, "tested": { "type": "array", "items": { "type": "string" }, "description": "Versions a release was really tried with." } }
+    }
+  }
+}

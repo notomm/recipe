@@ -1,0 +1,1824 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "format": "recipe-ir",
+  "version": 1,
+  "script": {
+    "id": "n1zagm2nrq",
+    "kind": "script",
+    "lead": [
+      "# A cat: prowls around the kitchen, and hunts the mouse when it sees it. Finds its way around the furniture on a grid."
+    ],
+    "name": "Cat",
+    "body": [
+      {
+        "id": "n9h3ko1qhs",
+        "kind": "enum",
+        "lead": [
+          ""
+        ],
+        "name": "Mood",
+        "items": [
+          "Asleep",
+          "Prowl",
+          "Hunt",
+          "Rest"
+        ]
+      },
+      {
+        "id": "nho5hqoqx6",
+        "kind": "prop",
+        "lead": [
+          ""
+        ],
+        "trail": "# metres per second",
+        "name": "walk_speed",
+        "value": {
+          "id": "ncvz90p3w0",
+          "kind": "float",
+          "value": "1.8"
+        },
+        "min": {
+          "id": "nwbdk7qkz2",
+          "kind": "int",
+          "value": "0"
+        },
+        "max": {
+          "id": "n905iy47nf",
+          "kind": "int",
+          "value": "20"
+        }
+      },
+      {
+        "id": "na4pp58bbo",
+        "kind": "prop",
+        "name": "hunt_speed",
+        "value": {
+          "id": "n7ifvbyftp",
+          "kind": "float",
+          "value": "3.2"
+        },
+        "min": {
+          "id": "ngbvgythk0",
+          "kind": "int",
+          "value": "0"
+        },
+        "max": {
+          "id": "nbe5bj60dm",
+          "kind": "int",
+          "value": "20"
+        }
+      },
+      {
+        "id": "nw0gnl2vc4",
+        "kind": "prop",
+        "trail": "# this much faster with every piece of cheese that is gone",
+        "name": "hungrier",
+        "value": {
+          "id": "nmc1v20z7l",
+          "kind": "float",
+          "value": "0.08"
+        }
+      },
+      {
+        "id": "n2bmo78j88",
+        "kind": "prop",
+        "trail": "# metres",
+        "name": "see_range",
+        "value": {
+          "id": "nv0p7ioohw",
+          "kind": "float",
+          "value": "4.5"
+        }
+      },
+      {
+        "id": "nd99yhy65d",
+        "kind": "prop",
+        "name": "catch_range",
+        "value": {
+          "id": "nqw9o6p1bj",
+          "kind": "float",
+          "value": "0.75"
+        }
+      },
+      {
+        "id": "najkuo50ii",
+        "kind": "prop",
+        "trail": "# seconds, after it lost or caught the mouse",
+        "name": "rest_time",
+        "value": {
+          "id": "noa701uq8z",
+          "kind": "float",
+          "value": "1.5"
+        }
+      },
+      {
+        "id": "nk1z5o2qsj",
+        "kind": "prop",
+        "trail": "# the kitchen in cells of one metre",
+        "name": "grid",
+        "value": {
+          "id": "ni1zzdr1or",
+          "kind": "call",
+          "name": "vec2",
+          "args": [
+            {
+              "id": "n4dtcvs7v4",
+              "kind": "int",
+              "value": "17"
+            },
+            {
+              "id": "nxbl3ri23z",
+              "kind": "int",
+              "value": "11"
+            }
+          ]
+        }
+      },
+      {
+        "id": "nodufoc1sq",
+        "kind": "event",
+        "lead": [
+          ""
+        ],
+        "name": "noticed",
+        "params": []
+      },
+      {
+        "id": "ni149dx3zf",
+        "kind": "event",
+        "name": "caught",
+        "params": []
+      },
+      {
+        "id": "nisalhiigp",
+        "kind": "var",
+        "lead": [
+          ""
+        ],
+        "name": "mood",
+        "value": {
+          "id": "ndv9y2mt8q",
+          "kind": "member",
+          "object": {
+            "id": "n5ttlsth88",
+            "kind": "ref",
+            "name": "Mood"
+          },
+          "name": "Asleep"
+        }
+      },
+      {
+        "id": "ntg3foq7dp",
+        "kind": "var",
+        "name": "home",
+        "value": {
+          "id": "nsei0ytock",
+          "kind": "call",
+          "name": "vec3",
+          "args": [
+            {
+              "id": "nwvg1c8vtl",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "nxygq2cej8",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "nj4vyyflh6",
+              "kind": "int",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "nrjwufvy1o",
+        "kind": "var",
+        "name": "walls",
+        "type": {
+          "t": "list",
+          "item": {
+            "t": "vec2"
+          }
+        },
+        "value": {
+          "id": "nh8crn127x",
+          "kind": "list",
+          "items": []
+        }
+      },
+      {
+        "id": "nc584hqwge",
+        "kind": "var",
+        "name": "mouse",
+        "value": {
+          "id": "ntun3f2kds",
+          "kind": "none"
+        }
+      },
+      {
+        "id": "nanhhvjsby",
+        "kind": "var",
+        "trail": "# the cell it is walking to",
+        "name": "next",
+        "value": {
+          "id": "nsrkru6cal",
+          "kind": "call",
+          "name": "vec2",
+          "args": [
+            {
+              "id": "n69t00dick",
+              "kind": "int",
+              "value": "1"
+            },
+            {
+              "id": "nexdorbipo",
+              "kind": "int",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "n99u1auejq",
+        "kind": "var",
+        "trail": "# where it prowls to",
+        "name": "goal",
+        "value": {
+          "id": "nnew3jjlg4",
+          "kind": "call",
+          "name": "vec2",
+          "args": [
+            {
+              "id": "nsdgilz22e",
+              "kind": "int",
+              "value": "1"
+            },
+            {
+              "id": "n8dadtxzuw",
+              "kind": "int",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "nf8xsy576u",
+        "kind": "var",
+        "name": "rest_left",
+        "value": {
+          "id": "nthhu0ueef",
+          "kind": "float",
+          "value": "0.0"
+        }
+      },
+      {
+        "id": "npj26uowg9",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "start",
+        "args": [],
+        "body": [
+          {
+            "id": "nv78qdj6rr",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "n5klmpj89t",
+              "kind": "ref",
+              "name": "home"
+            },
+            "value": {
+              "id": "nefshi61ek",
+              "kind": "member",
+              "object": {
+                "id": "n7u2ikmrgb",
+                "kind": "self"
+              },
+              "name": "pos"
+            }
+          },
+          {
+            "id": "nbriiwzcd3",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nyucnd4gtu",
+              "kind": "ref",
+              "name": "mouse"
+            },
+            "value": {
+              "id": "nb0tqnf2fj",
+              "kind": "call",
+              "name": "find",
+              "args": [
+                {
+                  "id": "nqtposyvdk",
+                  "kind": "text",
+                  "value": "player"
+                }
+              ]
+            }
+          },
+          {
+            "id": "nz0uij5du8",
+            "kind": "each",
+            "names": [
+              "block"
+            ],
+            "source": {
+              "id": "n0ue0tyss7",
+              "kind": "call",
+              "name": "find_all",
+              "args": [
+                {
+                  "id": "n6rx58a8zs",
+                  "kind": "text",
+                  "value": "wall"
+                }
+              ]
+            },
+            "body": [
+              {
+                "id": "nbzhcell5d",
+                "kind": "do",
+                "call": {
+                  "id": "nr1dortix9",
+                  "kind": "method",
+                  "object": {
+                    "id": "nq1cvmw7g7",
+                    "kind": "ref",
+                    "name": "walls"
+                  },
+                  "name": "add",
+                  "args": [
+                    {
+                      "id": "neb4x7m09x",
+                      "kind": "call",
+                      "name": "cell_of",
+                      "args": [
+                        {
+                          "id": "nboaz8ob55",
+                          "kind": "member",
+                          "object": {
+                            "id": "n3ycwge5ek",
+                            "kind": "ref",
+                            "name": "block"
+                          },
+                          "name": "pos"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "n8le38bodb",
+            "kind": "do",
+            "call": {
+              "id": "n5u4j756de",
+              "kind": "call",
+              "name": "go_home",
+              "args": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "n9daheor6o",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Game",
+        "event": "started",
+        "args": [],
+        "body": [
+          {
+            "id": "nu74vvegui",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "n7ewsuvvdu",
+              "kind": "ref",
+              "name": "mood"
+            },
+            "value": {
+              "id": "nxoce9dvow",
+              "kind": "member",
+              "object": {
+                "id": "nd57g48j5m",
+                "kind": "ref",
+                "name": "Mood"
+              },
+              "name": "Prowl"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nvtwzsi61c",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Game",
+        "event": "ended",
+        "args": [],
+        "body": [
+          {
+            "id": "nc1kkbbjby",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nqry200xcv",
+              "kind": "ref",
+              "name": "mood"
+            },
+            "value": {
+              "id": "n3x8k1wnxq",
+              "kind": "member",
+              "object": {
+                "id": "nxis29ibzn",
+                "kind": "ref",
+                "name": "Mood"
+              },
+              "name": "Asleep"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nofhtsz8j9",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Cheese",
+        "event": "eaten",
+        "args": [],
+        "body": [
+          {
+            "id": "ne7eds4hca",
+            "kind": "assign",
+            "op": "+=",
+            "target": {
+              "id": "nwcwcyy5ye",
+              "kind": "ref",
+              "name": "walk_speed"
+            },
+            "value": {
+              "id": "nh0ynsym2m",
+              "kind": "ref",
+              "name": "hungrier"
+            }
+          },
+          {
+            "id": "nwap89w7og",
+            "kind": "assign",
+            "op": "+=",
+            "target": {
+              "id": "n71shv03sx",
+              "kind": "ref",
+              "name": "hunt_speed"
+            },
+            "value": {
+              "id": "nqtu10qpwk",
+              "kind": "ref",
+              "name": "hungrier"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n6f4vuqz5a",
+        "kind": "on",
+        "lead": [
+          "",
+          "# Any of the cats caught the mouse. All of them go back, so that it can leave its hole."
+        ],
+        "of": "Cat",
+        "event": "caught",
+        "args": [],
+        "body": [
+          {
+            "id": "nkc8ojdjdv",
+            "kind": "do",
+            "call": {
+              "id": "nurdby77l1",
+              "kind": "call",
+              "name": "go_home",
+              "args": []
+            }
+          },
+          {
+            "id": "ne22jakkvd",
+            "kind": "do",
+            "call": {
+              "id": "ngvydo0yyc",
+              "kind": "call",
+              "name": "rest",
+              "args": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "nl3ofkrxb4",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "tick",
+        "args": [
+          "dt"
+        ],
+        "body": [
+          {
+            "id": "nnvostwzdu",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nevzrmfj43",
+                "kind": "branch",
+                "cond": {
+                  "id": "nc1twjkzpc",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "n6ht6z2o2a",
+                    "kind": "ref",
+                    "name": "mouse"
+                  },
+                  "right": {
+                    "id": "njzl7zljql",
+                    "kind": "none"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nlrkkyfbyk",
+                    "kind": "return"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nhl45cay68",
+            "kind": "match",
+            "subject": {
+              "id": "n3wo9pf32j",
+              "kind": "ref",
+              "name": "mood"
+            },
+            "cases": [
+              {
+                "id": "n018d43ujv",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "n2mv3jf2ob",
+                    "kind": "member",
+                    "object": {
+                      "id": "nyl5s44ugp",
+                      "kind": "ref",
+                      "name": "Mood"
+                    },
+                    "name": "Asleep"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "n409qb3sh0",
+                    "kind": "return"
+                  }
+                ]
+              },
+              {
+                "id": "npncjc8ue5",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "naios8npio",
+                    "kind": "member",
+                    "object": {
+                      "id": "ng07wc4lx4",
+                      "kind": "ref",
+                      "name": "Mood"
+                    },
+                    "name": "Rest"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "ny0tz5bm5e",
+                    "kind": "assign",
+                    "op": "-=",
+                    "target": {
+                      "id": "nshg256l5w",
+                      "kind": "ref",
+                      "name": "rest_left"
+                    },
+                    "value": {
+                      "id": "n4ioj6szd9",
+                      "kind": "ref",
+                      "name": "dt"
+                    }
+                  },
+                  {
+                    "id": "nfdx7smjc7",
+                    "kind": "if",
+                    "branches": [
+                      {
+                        "id": "n6pda5zoar",
+                        "kind": "branch",
+                        "cond": {
+                          "id": "nzrjoc1emw",
+                          "kind": "binary",
+                          "op": "<=",
+                          "left": {
+                            "id": "nnbx3m4inn",
+                            "kind": "ref",
+                            "name": "rest_left"
+                          },
+                          "right": {
+                            "id": "nqkdudo29f",
+                            "kind": "int",
+                            "value": "0"
+                          }
+                        },
+                        "body": [
+                          {
+                            "id": "nlw5drweiq",
+                            "kind": "assign",
+                            "op": "=",
+                            "target": {
+                              "id": "nscysqfieu",
+                              "kind": "ref",
+                              "name": "mood"
+                            },
+                            "value": {
+                              "id": "ntpg4pob0e",
+                              "kind": "member",
+                              "object": {
+                                "id": "nxtrrq3c7u",
+                                "kind": "ref",
+                                "name": "Mood"
+                              },
+                              "name": "Prowl"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "nff4mvt6o8",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "nrzl9bg7e6",
+                    "kind": "member",
+                    "object": {
+                      "id": "nt6mq78p1x",
+                      "kind": "ref",
+                      "name": "Mood"
+                    },
+                    "name": "Prowl"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "n2whh7blqi",
+                    "kind": "if",
+                    "branches": [
+                      {
+                        "id": "nd4kua0bdl",
+                        "kind": "branch",
+                        "cond": {
+                          "id": "n278anxk43",
+                          "kind": "binary",
+                          "op": "==",
+                          "left": {
+                            "id": "n7ekwrrbp5",
+                            "kind": "ref",
+                            "name": "next"
+                          },
+                          "right": {
+                            "id": "nqisjehrjh",
+                            "kind": "ref",
+                            "name": "goal"
+                          }
+                        },
+                        "body": [
+                          {
+                            "id": "n094x4icbu",
+                            "kind": "assign",
+                            "op": "=",
+                            "target": {
+                              "id": "n18rzdipd4",
+                              "kind": "ref",
+                              "name": "goal"
+                            },
+                            "value": {
+                              "id": "n48cbtqyhf",
+                              "kind": "call",
+                              "name": "somewhere",
+                              "args": []
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nxgekteoqb",
+                    "kind": "do",
+                    "call": {
+                      "id": "nuutz4p3c9",
+                      "kind": "call",
+                      "name": "step_to",
+                      "args": [
+                        {
+                          "id": "nd6qo1olk6",
+                          "kind": "ref",
+                          "name": "goal"
+                        },
+                        {
+                          "id": "n12o4jqrwv",
+                          "kind": "binary",
+                          "op": "*",
+                          "left": {
+                            "id": "nz9cxwipqn",
+                            "kind": "ref",
+                            "name": "walk_speed"
+                          },
+                          "right": {
+                            "id": "noxkv6kgij",
+                            "kind": "ref",
+                            "name": "dt"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "n4054q86o9",
+                    "kind": "if",
+                    "branches": [
+                      {
+                        "id": "nmiz04b9ov",
+                        "kind": "branch",
+                        "cond": {
+                          "id": "nndqa4xkqm",
+                          "kind": "call",
+                          "name": "is_near",
+                          "words": "joined",
+                          "args": [
+                            {
+                              "id": "n68ccz3mk9",
+                              "kind": "ref",
+                              "name": "mouse"
+                            },
+                            {
+                              "id": "npacmqrvem",
+                              "kind": "ref",
+                              "name": "see_range"
+                            }
+                          ]
+                        },
+                        "body": [
+                          {
+                            "id": "nd4mql0rr3",
+                            "kind": "assign",
+                            "op": "=",
+                            "target": {
+                              "id": "nxfg5hagjc",
+                              "kind": "ref",
+                              "name": "mood"
+                            },
+                            "value": {
+                              "id": "nv6w5im461",
+                              "kind": "member",
+                              "object": {
+                                "id": "n17tpkvp5x",
+                                "kind": "ref",
+                                "name": "Mood"
+                              },
+                              "name": "Hunt"
+                            }
+                          },
+                          {
+                            "id": "nw9gxgv1op",
+                            "kind": "do",
+                            "call": {
+                              "id": "n04erzezh3",
+                              "kind": "call",
+                              "name": "set_text",
+                              "words": "joined",
+                              "args": [
+                                {
+                                  "id": "nxz77vmezs",
+                                  "kind": "self"
+                                },
+                                {
+                                  "id": "n3889wcftv",
+                                  "kind": "text",
+                                  "value": "!"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "id": "nwduuxibum",
+                            "kind": "emit",
+                            "event": "noticed",
+                            "args": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "nplyb1kzlb",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "nawvdgb2dy",
+                    "kind": "member",
+                    "object": {
+                      "id": "n8ajz3xnca",
+                      "kind": "ref",
+                      "name": "Mood"
+                    },
+                    "name": "Hunt"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "nnmw44uu83",
+                    "kind": "do",
+                    "call": {
+                      "id": "nue5om5ixs",
+                      "kind": "call",
+                      "name": "step_to",
+                      "args": [
+                        {
+                          "id": "nbpaz4e7ti",
+                          "kind": "call",
+                          "name": "cell_of",
+                          "args": [
+                            {
+                              "id": "nm4fd57zqn",
+                              "kind": "member",
+                              "object": {
+                                "id": "nh5b1syw3b",
+                                "kind": "ref",
+                                "name": "mouse"
+                              },
+                              "name": "pos"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "n43nnwe467",
+                          "kind": "binary",
+                          "op": "*",
+                          "left": {
+                            "id": "nouipy2bmw",
+                            "kind": "ref",
+                            "name": "hunt_speed"
+                          },
+                          "right": {
+                            "id": "n9kosxna43",
+                            "kind": "ref",
+                            "name": "dt"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "n77jsm15q1",
+                    "kind": "if",
+                    "lead": [
+                      "# Loses it a little later than it notices it, so it does not flicker at the edge."
+                    ],
+                    "branches": [
+                      {
+                        "id": "nogv1biks7",
+                        "kind": "branch",
+                        "cond": {
+                          "id": "n87to9inuf",
+                          "kind": "binary",
+                          "op": ">",
+                          "left": {
+                            "id": "n1lups2nxa",
+                            "kind": "call",
+                            "name": "distance_to",
+                            "args": [
+                              {
+                                "id": "n1pwlbr005",
+                                "kind": "ref",
+                                "name": "mouse"
+                              }
+                            ]
+                          },
+                          "right": {
+                            "id": "nk1ycrzjwr",
+                            "kind": "binary",
+                            "op": "*",
+                            "left": {
+                              "id": "nd1d6r432g",
+                              "kind": "ref",
+                              "name": "see_range"
+                            },
+                            "right": {
+                              "id": "nqirps0uns",
+                              "kind": "float",
+                              "value": "1.5"
+                            }
+                          }
+                        },
+                        "body": [
+                          {
+                            "id": "nm5oj0g689",
+                            "kind": "do",
+                            "call": {
+                              "id": "nn3zoniqos",
+                              "kind": "call",
+                              "name": "rest",
+                              "args": []
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nmtpy9dqi0",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nj4lz7dwdw",
+                "kind": "branch",
+                "cond": {
+                  "id": "n0yylmul9x",
+                  "kind": "binary",
+                  "op": "and",
+                  "left": {
+                    "id": "nn8eop2v6g",
+                    "kind": "binary",
+                    "op": "!=",
+                    "left": {
+                      "id": "nd9wtzuqp1",
+                      "kind": "ref",
+                      "name": "mood"
+                    },
+                    "right": {
+                      "id": "nz80zzq12v",
+                      "kind": "member",
+                      "object": {
+                        "id": "nyp88gg1ox",
+                        "kind": "ref",
+                        "name": "Mood"
+                      },
+                      "name": "Rest"
+                    }
+                  },
+                  "right": {
+                    "id": "n5qp02sbl5",
+                    "kind": "call",
+                    "name": "is_near",
+                    "words": "joined",
+                    "args": [
+                      {
+                        "id": "n4czj55eri",
+                        "kind": "ref",
+                        "name": "mouse"
+                      },
+                      {
+                        "id": "nv6vbpwn97",
+                        "kind": "ref",
+                        "name": "catch_range"
+                      }
+                    ]
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nac9n6cizt",
+                    "kind": "emit",
+                    "event": "caught",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nw3bwkdosh",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "rest",
+        "params": [],
+        "body": [
+          {
+            "id": "n4sqbotiyt",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "ngzfohf3c5",
+              "kind": "ref",
+              "name": "mood"
+            },
+            "value": {
+              "id": "ne37nlss3o",
+              "kind": "member",
+              "object": {
+                "id": "nihrswwrdy",
+                "kind": "ref",
+                "name": "Mood"
+              },
+              "name": "Rest"
+            }
+          },
+          {
+            "id": "nwjmpz77du",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "n7dh7lpzvq",
+              "kind": "ref",
+              "name": "rest_left"
+            },
+            "value": {
+              "id": "nd5vzlc4ev",
+              "kind": "ref",
+              "name": "rest_time"
+            }
+          },
+          {
+            "id": "nzhab8iyap",
+            "kind": "do",
+            "call": {
+              "id": "njqq5tkkcd",
+              "kind": "call",
+              "name": "set_text",
+              "words": "joined",
+              "args": [
+                {
+                  "id": "nuhafgk40w",
+                  "kind": "self"
+                },
+                {
+                  "id": "ne4ogpo8dt",
+                  "kind": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "ngguzfnmps",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "go_home",
+        "params": [],
+        "body": [
+          {
+            "id": "njrl1ylty5",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nw2rv6c9im",
+              "kind": "member",
+              "object": {
+                "id": "n3j5ztvto7",
+                "kind": "self"
+              },
+              "name": "pos"
+            },
+            "value": {
+              "id": "nws2yl5keq",
+              "kind": "ref",
+              "name": "home"
+            }
+          },
+          {
+            "id": "nsz2jnz11u",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nvpbtr3lfs",
+              "kind": "ref",
+              "name": "next"
+            },
+            "value": {
+              "id": "njqi07xouj",
+              "kind": "call",
+              "name": "cell_of",
+              "args": [
+                {
+                  "id": "nnbrsrnhem",
+                  "kind": "ref",
+                  "name": "home"
+                }
+              ]
+            }
+          },
+          {
+            "id": "nk4v0udkll",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "na6q81megi",
+              "kind": "ref",
+              "name": "goal"
+            },
+            "value": {
+              "id": "n0metgjda1",
+              "kind": "ref",
+              "name": "next"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nsiu6bu689",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# Any free cell."
+        ],
+        "name": "somewhere",
+        "params": [],
+        "returns": {
+          "t": "vec2"
+        },
+        "body": [
+          {
+            "id": "nkgh6ykkyq",
+            "kind": "var",
+            "name": "cell",
+            "value": {
+              "id": "nz2tsa120o",
+              "kind": "ref",
+              "name": "goal"
+            }
+          },
+          {
+            "id": "nw6so6bjo7",
+            "kind": "repeat",
+            "count": {
+              "id": "nhuk6lj8mh",
+              "kind": "int",
+              "value": "20"
+            },
+            "times": true,
+            "body": [
+              {
+                "id": "nre5vfrafm",
+                "kind": "assign",
+                "op": "=",
+                "target": {
+                  "id": "nn9y4wtq7f",
+                  "kind": "ref",
+                  "name": "cell"
+                },
+                "value": {
+                  "id": "nzastulpqx",
+                  "kind": "call",
+                  "name": "vec2",
+                  "args": [
+                    {
+                      "id": "n5978mh3re",
+                      "kind": "call",
+                      "name": "rand_int",
+                      "words": "joined",
+                      "args": [
+                        {
+                          "id": "nxaa19c6u6",
+                          "kind": "int",
+                          "value": "2"
+                        },
+                        {
+                          "id": "nbj3hk4yvs",
+                          "kind": "binary",
+                          "op": "-",
+                          "left": {
+                            "id": "ntvdc5msog",
+                            "kind": "call",
+                            "name": "round",
+                            "args": [
+                              {
+                                "id": "n2tatysgil",
+                                "kind": "member",
+                                "object": {
+                                  "id": "nngq6wfc1r",
+                                  "kind": "ref",
+                                  "name": "grid"
+                                },
+                                "name": "x"
+                              }
+                            ]
+                          },
+                          "right": {
+                            "id": "npth5d23kh",
+                            "kind": "int",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "n6z3ofp180",
+                      "kind": "call",
+                      "name": "rand_int",
+                      "words": "joined",
+                      "args": [
+                        {
+                          "id": "n86rz7l5l2",
+                          "kind": "int",
+                          "value": "2"
+                        },
+                        {
+                          "id": "n57pz977h8",
+                          "kind": "binary",
+                          "op": "-",
+                          "left": {
+                            "id": "nuwajal431",
+                            "kind": "call",
+                            "name": "round",
+                            "args": [
+                              {
+                                "id": "n49v6gndjc",
+                                "kind": "member",
+                                "object": {
+                                  "id": "njolhmpuje",
+                                  "kind": "ref",
+                                  "name": "grid"
+                                },
+                                "name": "y"
+                              }
+                            ]
+                          },
+                          "right": {
+                            "id": "nodcq1jvvi",
+                            "kind": "int",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "n4bx6aroe0",
+                "kind": "if",
+                "branches": [
+                  {
+                    "id": "nbsfzsk7x9",
+                    "kind": "branch",
+                    "cond": {
+                      "id": "nry7kowodl",
+                      "kind": "unary",
+                      "op": "not",
+                      "value": {
+                        "id": "ncixfass1d",
+                        "kind": "method",
+                        "object": {
+                          "id": "nug5xps8xb",
+                          "kind": "ref",
+                          "name": "walls"
+                        },
+                        "name": "has",
+                        "args": [
+                          {
+                            "id": "nrqcpoc26a",
+                            "kind": "ref",
+                            "name": "cell"
+                          }
+                        ]
+                      }
+                    },
+                    "body": [
+                      {
+                        "id": "ny0mw7jqit",
+                        "kind": "return",
+                        "value": {
+                          "id": "nuvxst079d",
+                          "kind": "ref",
+                          "name": "cell"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nwz6etklxg",
+            "kind": "return",
+            "value": {
+              "id": "n35hyg3hau",
+              "kind": "ref",
+              "name": "goal"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nbglcy26up",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# Walks this many metres along the shortest way. A new cell is only chosen in the middle of the last one, so it never cuts a",
+          "# corner."
+        ],
+        "name": "step_to",
+        "params": [
+          {
+            "id": "ndanzm01ju",
+            "kind": "param",
+            "name": "target",
+            "type": {
+              "t": "vec2"
+            }
+          },
+          {
+            "id": "n9m88qw1ce",
+            "kind": "param",
+            "name": "length",
+            "type": {
+              "t": "float"
+            }
+          }
+        ],
+        "body": [
+          {
+            "id": "ndpbaoyw33",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nu3ankx2bh",
+                "kind": "branch",
+                "cond": {
+                  "id": "n2pjbowcmo",
+                  "kind": "binary",
+                  "op": "<",
+                  "left": {
+                    "id": "ny9r0mczxh",
+                    "kind": "call",
+                    "name": "dist",
+                    "words": "joined",
+                    "args": [
+                      {
+                        "id": "n6wvcqju4i",
+                        "kind": "call",
+                        "name": "flat",
+                        "args": [
+                          {
+                            "id": "nfs0i5lfov",
+                            "kind": "member",
+                            "object": {
+                              "id": "n3boysfmdf",
+                              "kind": "self"
+                            },
+                            "name": "pos"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "nam263ptwd",
+                        "kind": "call",
+                        "name": "place_of",
+                        "args": [
+                          {
+                            "id": "ncdio27nan",
+                            "kind": "ref",
+                            "name": "next"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "right": {
+                    "id": "n1dz5syxhi",
+                    "kind": "call",
+                    "name": "meters",
+                    "args": [
+                      {
+                        "id": "nfbyo2lc5g",
+                        "kind": "float",
+                        "value": "0.02"
+                      }
+                    ]
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nkr6glkbzb",
+                    "kind": "var",
+                    "name": "path",
+                    "value": {
+                      "id": "na7025dup5",
+                      "kind": "call",
+                      "name": "grid_path",
+                      "words": "joined",
+                      "args": [
+                        {
+                          "id": "np1vjvpbf2",
+                          "kind": "ref",
+                          "name": "next"
+                        },
+                        {
+                          "id": "n53m6snmex",
+                          "kind": "ref",
+                          "name": "target"
+                        },
+                        {
+                          "id": "nx0tpnn2ib",
+                          "kind": "ref",
+                          "name": "grid"
+                        },
+                        {
+                          "id": "nmp62wl88n",
+                          "kind": "ref",
+                          "name": "walls"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "ncqjqka51a",
+                    "kind": "if",
+                    "branches": [
+                      {
+                        "id": "na3p99p6ex",
+                        "kind": "branch",
+                        "cond": {
+                          "id": "nvqgk4mwjz",
+                          "kind": "member",
+                          "object": {
+                            "id": "n8gi5ygif3",
+                            "kind": "ref",
+                            "name": "path"
+                          },
+                          "name": "is_empty"
+                        },
+                        "body": [
+                          {
+                            "id": "ntrdbziomk",
+                            "kind": "return"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nrjfwn6wgo",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "n4o2s2asvh",
+                      "kind": "ref",
+                      "name": "next"
+                    },
+                    "value": {
+                      "id": "n3uiypbbok",
+                      "kind": "member",
+                      "object": {
+                        "id": "nc2nyd6d0g",
+                        "kind": "ref",
+                        "name": "path"
+                      },
+                      "name": "first"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nyv90g33rd",
+            "kind": "var",
+            "name": "way",
+            "value": {
+              "id": "npa7uc2rum",
+              "kind": "binary",
+              "op": "-",
+              "left": {
+                "id": "nrnk3r1bn8",
+                "kind": "call",
+                "name": "place_of",
+                "args": [
+                  {
+                    "id": "ngpclqlale",
+                    "kind": "ref",
+                    "name": "next"
+                  }
+                ]
+              },
+              "right": {
+                "id": "n4dv2x0a5o",
+                "kind": "call",
+                "name": "flat",
+                "args": [
+                  {
+                    "id": "nles47lurk",
+                    "kind": "member",
+                    "object": {
+                      "id": "ndpuvvnpbt",
+                      "kind": "self"
+                    },
+                    "name": "pos"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "nnbpfini6s",
+            "kind": "do",
+            "call": {
+              "id": "nkv5b4j7ay",
+              "kind": "call",
+              "name": "look_at",
+              "args": [
+                {
+                  "id": "n1e0v0366a",
+                  "kind": "binary",
+                  "op": "+",
+                  "left": {
+                    "id": "nyv64bzvcp",
+                    "kind": "member",
+                    "object": {
+                      "id": "n8fwj64waw",
+                      "kind": "self"
+                    },
+                    "name": "pos"
+                  },
+                  "right": {
+                    "id": "n9msgp3pba",
+                    "kind": "ref",
+                    "name": "way"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "nagenorofv",
+            "kind": "assign",
+            "op": "+=",
+            "target": {
+              "id": "nffpcqy9um",
+              "kind": "member",
+              "object": {
+                "id": "n9zdggscdh",
+                "kind": "self"
+              },
+              "name": "pos"
+            },
+            "value": {
+              "id": "n6en71acrl",
+              "kind": "call",
+              "name": "move_to",
+              "words": "joined",
+              "args": [
+                {
+                  "id": "n220ej350w",
+                  "kind": "call",
+                  "name": "vec3",
+                  "args": [
+                    {
+                      "id": "nn191lbb76",
+                      "kind": "int",
+                      "value": "0"
+                    },
+                    {
+                      "id": "n2logmcual",
+                      "kind": "int",
+                      "value": "0"
+                    },
+                    {
+                      "id": "n4lzkynz2x",
+                      "kind": "int",
+                      "value": "0"
+                    }
+                  ]
+                },
+                {
+                  "id": "npmxqr6kq4",
+                  "kind": "ref",
+                  "name": "way"
+                },
+                {
+                  "id": "nfa67clko5",
+                  "kind": "call",
+                  "name": "meters",
+                  "args": [
+                    {
+                      "id": "n33dao9jbl",
+                      "kind": "ref",
+                      "name": "length"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "na1su84980",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "cell_of",
+        "params": [
+          {
+            "id": "n3kii22syy",
+            "kind": "param",
+            "name": "place",
+            "type": {
+              "t": "vec3"
+            }
+          }
+        ],
+        "returns": {
+          "t": "vec2"
+        },
+        "body": [
+          {
+            "id": "nfun311e9h",
+            "kind": "var",
+            "name": "spot",
+            "value": {
+              "id": "nzpvu7jkqc",
+              "kind": "binary",
+              "op": "/",
+              "left": {
+                "id": "n5653tpfa0",
+                "kind": "call",
+                "name": "to_ground",
+                "args": [
+                  {
+                    "id": "ng40gwt789",
+                    "kind": "ref",
+                    "name": "place"
+                  }
+                ]
+              },
+              "right": {
+                "id": "n1zsva4wga",
+                "kind": "call",
+                "name": "meters",
+                "args": [
+                  {
+                    "id": "niuqba7ous",
+                    "kind": "int",
+                    "value": "1"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "nv14rcc49x",
+            "kind": "return",
+            "value": {
+              "id": "nhhcmundig",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "n17if09fh3",
+                  "kind": "call",
+                  "name": "round",
+                  "args": [
+                    {
+                      "id": "n9neeg3ybw",
+                      "kind": "member",
+                      "object": {
+                        "id": "nhj1lql4ob",
+                        "kind": "ref",
+                        "name": "spot"
+                      },
+                      "name": "x"
+                    }
+                  ]
+                },
+                {
+                  "id": "n0xzwmai18",
+                  "kind": "call",
+                  "name": "round",
+                  "args": [
+                    {
+                      "id": "nz003jvbu2",
+                      "kind": "member",
+                      "object": {
+                        "id": "nxu0pw2v66",
+                        "kind": "ref",
+                        "name": "spot"
+                      },
+                      "name": "y"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "n0d1dilt3v",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "place_of",
+        "params": [
+          {
+            "id": "neu66h27eo",
+            "kind": "param",
+            "name": "cell",
+            "type": {
+              "t": "vec2"
+            }
+          }
+        ],
+        "returns": {
+          "t": "vec3"
+        },
+        "body": [
+          {
+            "id": "nutn13dlqq",
+            "kind": "return",
+            "value": {
+              "id": "nirpwmabq4",
+              "kind": "binary",
+              "op": "*",
+              "left": {
+                "id": "n53qxnffhk",
+                "kind": "call",
+                "name": "from_ground",
+                "args": [
+                  {
+                    "id": "n2w2ruhrgt",
+                    "kind": "ref",
+                    "name": "cell"
+                  }
+                ]
+              },
+              "right": {
+                "id": "neu6ohpiq0",
+                "kind": "call",
+                "name": "meters",
+                "args": [
+                  {
+                    "id": "n2zlp4s06p",
+                    "kind": "int",
+                    "value": "1"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {},
+    "frames": []
+  }
+}

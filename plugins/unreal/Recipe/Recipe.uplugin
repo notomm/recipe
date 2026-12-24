@@ -1,0 +1,15 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.6.0",
+  "FriendlyName": "Recipe",
+  "Description": "Write game scripts as text or as nodes. Every .recp file becomes a C++ component.",
+  "Category": "Scripting",
+  "CreatedBy": "The Kitchen Suite contributors",
+  "CreatedByURL": "https://github.com/notomm/recipe",
+  "DocsURL": "https://github.com/notomm/recipe",
+  "CanContainContent": false,
+  "EnabledByDefault": true,
+  "Installed": false,
+  "Modules": [{ "Name": "RecipeEditor", "Type": "Editor", "LoadingPhase": "Default" }]
+}

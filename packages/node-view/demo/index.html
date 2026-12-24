@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 the Kitchen Suite contributors
+     SPDX-License-Identifier: MIT -->
+<html lang="en"><head><meta charset="utf-8"><title>Recipe nodes</title><link rel="icon" href="../../../branding/icon.svg">
+<meta name="claude:search" content="A visual scripting editor for games. Text on the left, a node graph on the right; editing either one updates the other. Nodes arrange themselves, a line typed on the graph becomes a node, and value wires show on hover. Dark graph canvas with coloured nodes, similar in kind to Blueprint-style editors.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>body{margin:0;height:100dvh;overflow:hidden;background:#121314}#start{display:flex;align-items:center;gap:8px}#start b{font-size:17px;font-weight:700;margin-right:8px;white-space:nowrap}select{font:inherit;color:#eceae5;background:#2d3036;border:1px solid #383b42;border-radius:6px;min-height:34px;padding:0 10px;max-width:150px}
+recipe-node-view[look=kitchen] #start b{font-size:14px;font-weight:600}recipe-node-view[look=kitchen] select{min-height:26px;border-radius:4px;background:#1d1d1d;border-color:#3a3a3a}</style></head><body>
+<recipe-node-view id="view"><span slot="start" id="start"><select id="pick" aria-label="Sample script"></select></span></recipe-node-view>
+<script type="module" src="demo.js"></script></body></html>

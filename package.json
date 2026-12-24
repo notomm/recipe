@@ -1,0 +1,39 @@
+{
+  "name": "recipe-workspace",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Recipe: a text and node-graph scripting language for games. Part of the Kitchen Suite.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "editors/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -b && node tools/bundle.mjs",
+    "clean": "tsc -b --clean",
+    "lint": "eslint . && node tools/check-repo.mjs",
+    "schema": "npm run build && node tools/write-schema.mjs",
+    "test": "npm run build && node --test \"packages/*/test/*.test.ts\" \"tests/*.test.ts\"",
+    "check": "npm run lint && npm test",
+    "game": "npm run build && node tools/build-game.mjs",
+    "manual": "npm run build && node tools/write-manual.mjs",
+    "recipe": "node packages/cli/dist/main.js",
+    "package": "npm run build && node tools/package.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.0.0",
+    "fflate": "^0.8.4",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,1257 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "format": "recipe-ir",
+  "version": 1,
+  "script": {
+    "id": "nxjznkf20i",
+    "kind": "script",
+    "lead": [
+      "# A bag with stacks of items, a weight limit and a quick bar."
+    ],
+    "name": "Inventory",
+    "body": [
+      {
+        "id": "n1pocrvzn7",
+        "kind": "enum",
+        "lead": [
+          ""
+        ],
+        "name": "Rarity",
+        "items": [
+          "Common",
+          "Rare",
+          "Epic"
+        ]
+      },
+      {
+        "id": "nlnfo2vd0p",
+        "kind": "const",
+        "lead": [
+          ""
+        ],
+        "name": "WEIGHTS",
+        "value": {
+          "id": "nshop7695u",
+          "kind": "dictionary",
+          "multiline": true,
+          "items": [
+            {
+              "id": "nllf0c1n5z",
+              "kind": "pair",
+              "key": {
+                "id": "n14pnh1d2y",
+                "kind": "text",
+                "value": "apple"
+              },
+              "value": {
+                "id": "np2dmqi0ao",
+                "kind": "float",
+                "value": "0.2"
+              }
+            },
+            {
+              "id": "nh0dk0a2n3",
+              "kind": "pair",
+              "key": {
+                "id": "nxg4vqyucy",
+                "kind": "text",
+                "value": "potion"
+              },
+              "value": {
+                "id": "n6sax0wi3e",
+                "kind": "float",
+                "value": "0.5"
+              }
+            },
+            {
+              "id": "nh6dithoqo",
+              "kind": "pair",
+              "trail": "# the heavy one",
+              "key": {
+                "id": "nucn63hbua",
+                "kind": "text",
+                "value": "sword"
+              },
+              "value": {
+                "id": "n3sljx6igs",
+                "kind": "float",
+                "value": "4.0"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "nh54uojiqf",
+        "kind": "prop",
+        "lead": [
+          ""
+        ],
+        "name": "max_weight",
+        "value": {
+          "id": "nsbnr3gk7d",
+          "kind": "float",
+          "value": "10.0"
+        },
+        "min": {
+          "id": "nyr3u677bu",
+          "kind": "int",
+          "value": "0"
+        },
+        "max": {
+          "id": "nyqbuidez0",
+          "kind": "int",
+          "value": "100"
+        }
+      },
+      {
+        "id": "nyfw42te39",
+        "kind": "prop",
+        "name": "slots",
+        "value": {
+          "id": "nk1l20r6cj",
+          "kind": "int",
+          "value": "3"
+        }
+      },
+      {
+        "id": "nl5brnwmbb",
+        "kind": "event",
+        "lead": [
+          ""
+        ],
+        "name": "changed",
+        "params": [
+          {
+            "id": "npsps7i3gx",
+            "kind": "param",
+            "name": "item",
+            "type": {
+              "t": "text"
+            }
+          },
+          {
+            "id": "n9njv8e4ht",
+            "kind": "param",
+            "name": "amount",
+            "type": {
+              "t": "int"
+            }
+          }
+        ]
+      },
+      {
+        "id": "njxkrhbfha",
+        "kind": "event",
+        "name": "refused",
+        "params": [
+          {
+            "id": "nbnffo42eb",
+            "kind": "param",
+            "name": "item",
+            "type": {
+              "t": "text"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nnbptdpisb",
+        "kind": "var",
+        "lead": [
+          ""
+        ],
+        "name": "stacks",
+        "type": {
+          "t": "dictionary",
+          "key": {
+            "t": "text"
+          },
+          "value": {
+            "t": "int"
+          },
+          "brackets": true
+        }
+      },
+      {
+        "id": "nrujzz10l9",
+        "kind": "var",
+        "name": "quick_bar",
+        "type": {
+          "t": "list",
+          "item": {
+            "t": "text"
+          }
+        }
+      },
+      {
+        "id": "nzi8gna8c9",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "start",
+        "args": [],
+        "body": [
+          {
+            "id": "nxotclku95",
+            "kind": "do",
+            "call": {
+              "id": "ny78sgi2vi",
+              "kind": "call",
+              "name": "add",
+              "args": [
+                {
+                  "id": "n8ea3aof5x",
+                  "kind": "text",
+                  "value": "apple"
+                },
+                {
+                  "id": "nfsysb9dhd",
+                  "kind": "int",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          {
+            "id": "nkarwrr61b",
+            "kind": "do",
+            "call": {
+              "id": "n8d4i5hej1",
+              "kind": "call",
+              "name": "add",
+              "args": [
+                {
+                  "id": "nb17skkkiq",
+                  "kind": "text",
+                  "value": "sword"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n8hjv2ib1u",
+            "kind": "do",
+            "trail": "# too heavy, so it is refused",
+            "call": {
+              "id": "naj1qal5wm",
+              "kind": "call",
+              "name": "add",
+              "args": [
+                {
+                  "id": "nzl1hum5gz",
+                  "kind": "text",
+                  "value": "sword"
+                },
+                {
+                  "id": "nihhxx4ssy",
+                  "kind": "int",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          {
+            "id": "ngn9t0r4t9",
+            "kind": "do",
+            "call": {
+              "id": "n6alzz7qu0",
+              "kind": "call",
+              "name": "use",
+              "args": [
+                {
+                  "id": "n1q3coew07",
+                  "kind": "text",
+                  "value": "apple"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n7s9n21pqe",
+            "kind": "do",
+            "call": {
+              "id": "ngav68uuve",
+              "kind": "call",
+              "name": "log",
+              "args": [
+                {
+                  "id": "n8bwelm77n",
+                  "kind": "interp",
+                  "parts": [
+                    {
+                      "id": "n5t4hpvajs",
+                      "kind": "text",
+                      "value": "Carrying "
+                    },
+                    {
+                      "id": "ngccbes9xa",
+                      "kind": "call",
+                      "name": "weight",
+                      "args": []
+                    },
+                    {
+                      "id": "ntfmbc0rrm",
+                      "kind": "text",
+                      "value": " of "
+                    },
+                    {
+                      "id": "njay7mlvz4",
+                      "kind": "ref",
+                      "name": "max_weight"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "npe1s4dccs",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# Puts items in the bag. Says whether they fitted."
+        ],
+        "name": "add",
+        "params": [
+          {
+            "id": "nd9i3ur3lo",
+            "kind": "param",
+            "name": "item",
+            "type": {
+              "t": "text"
+            }
+          },
+          {
+            "id": "nlneawbycs",
+            "kind": "param",
+            "name": "amount",
+            "value": {
+              "id": "nqfw2fy1r8",
+              "kind": "int",
+              "value": "1"
+            }
+          }
+        ],
+        "returns": {
+          "t": "bool"
+        },
+        "body": [
+          {
+            "id": "niqhwd1ms7",
+            "kind": "var",
+            "name": "each_weight",
+            "value": {
+              "id": "ns0ujacflp",
+              "kind": "binary",
+              "op": "else",
+              "left": {
+                "id": "nfd6l9u0nb",
+                "kind": "index",
+                "object": {
+                  "id": "ne4hogrs40",
+                  "kind": "ref",
+                  "name": "WEIGHTS"
+                },
+                "index": {
+                  "id": "n0ntya8a20",
+                  "kind": "ref",
+                  "name": "item"
+                }
+              },
+              "right": {
+                "id": "nt39z5y89h",
+                "kind": "float",
+                "value": "1.0"
+              }
+            }
+          },
+          {
+            "id": "n53nuq5xar",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "n256uayhbq",
+                "kind": "branch",
+                "cond": {
+                  "id": "n8mdon8goh",
+                  "kind": "binary",
+                  "op": ">",
+                  "left": {
+                    "id": "njcyb8p81a",
+                    "kind": "binary",
+                    "op": "+",
+                    "left": {
+                      "id": "nc5mkamohf",
+                      "kind": "call",
+                      "name": "weight",
+                      "args": []
+                    },
+                    "right": {
+                      "id": "nht6nv1hr9",
+                      "kind": "binary",
+                      "op": "*",
+                      "left": {
+                        "id": "nbrkxjnga7",
+                        "kind": "ref",
+                        "name": "each_weight"
+                      },
+                      "right": {
+                        "id": "nl7ww7vrq2",
+                        "kind": "ref",
+                        "name": "amount"
+                      }
+                    }
+                  },
+                  "right": {
+                    "id": "nqxoyv0mzs",
+                    "kind": "ref",
+                    "name": "max_weight"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "n5if7rozuu",
+                    "kind": "emit",
+                    "event": "refused",
+                    "args": [
+                      {
+                        "id": "nvgjw1k58r",
+                        "kind": "ref",
+                        "name": "item"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "nt9538nuqx",
+                    "kind": "return",
+                    "value": {
+                      "id": "nrs32jscvu",
+                      "kind": "bool",
+                      "value": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n2dvh36u32",
+            "kind": "assign",
+            "op": "+=",
+            "target": {
+              "id": "nym1pla9hn",
+              "kind": "index",
+              "object": {
+                "id": "n4g3srj0fe",
+                "kind": "ref",
+                "name": "stacks"
+              },
+              "index": {
+                "id": "ntjlg3i7cb",
+                "kind": "ref",
+                "name": "item"
+              }
+            },
+            "value": {
+              "id": "nrjgvr0job",
+              "kind": "ref",
+              "name": "amount"
+            }
+          },
+          {
+            "id": "n21kgx5ccs",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nnfo0fizmz",
+                "kind": "branch",
+                "cond": {
+                  "id": "n6xo8igif9",
+                  "kind": "binary",
+                  "op": "and",
+                  "left": {
+                    "id": "nbbqzk6fl9",
+                    "kind": "unary",
+                    "op": "not",
+                    "value": {
+                      "id": "n6k93m3qcw",
+                      "kind": "method",
+                      "object": {
+                        "id": "nrvnb3lbxk",
+                        "kind": "ref",
+                        "name": "quick_bar"
+                      },
+                      "name": "has",
+                      "args": [
+                        {
+                          "id": "nktsgpfy60",
+                          "kind": "ref",
+                          "name": "item"
+                        }
+                      ]
+                    }
+                  },
+                  "right": {
+                    "id": "ncnkz5pn3h",
+                    "kind": "binary",
+                    "op": "<",
+                    "left": {
+                      "id": "naouvgixfb",
+                      "kind": "member",
+                      "object": {
+                        "id": "n4fsfhkc89",
+                        "kind": "ref",
+                        "name": "quick_bar"
+                      },
+                      "name": "count"
+                    },
+                    "right": {
+                      "id": "nr75ttehem",
+                      "kind": "ref",
+                      "name": "slots"
+                    }
+                  }
+                },
+                "body": [
+                  {
+                    "id": "ns71ezveau",
+                    "kind": "do",
+                    "call": {
+                      "id": "n9gwztb38i",
+                      "kind": "method",
+                      "object": {
+                        "id": "nd03khd9bj",
+                        "kind": "ref",
+                        "name": "quick_bar"
+                      },
+                      "name": "add",
+                      "args": [
+                        {
+                          "id": "n1ksiad2p2",
+                          "kind": "ref",
+                          "name": "item"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ncjp1yo8n9",
+            "kind": "emit",
+            "event": "changed",
+            "args": [
+              {
+                "id": "nryr25674m",
+                "kind": "ref",
+                "name": "item"
+              },
+              {
+                "id": "np6arwxnxf",
+                "kind": "call",
+                "name": "amount_of",
+                "args": [
+                  {
+                    "id": "nkng3q12am",
+                    "kind": "ref",
+                    "name": "item"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n1g9wzyhc1",
+            "kind": "return",
+            "value": {
+              "id": "nhvl9q4fa1",
+              "kind": "bool",
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "nfpbzmlrig",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "use",
+        "params": [
+          {
+            "id": "n286obgfy0",
+            "kind": "param",
+            "name": "item",
+            "type": {
+              "t": "text"
+            }
+          }
+        ],
+        "returns": {
+          "t": "bool"
+        },
+        "body": [
+          {
+            "id": "nq790ui7b5",
+            "kind": "var",
+            "name": "have",
+            "value": {
+              "id": "nsum7j1onw",
+              "kind": "call",
+              "name": "amount_of",
+              "args": [
+                {
+                  "id": "nwhd3kbky7",
+                  "kind": "ref",
+                  "name": "item"
+                }
+              ]
+            }
+          },
+          {
+            "id": "ni5akx4ls3",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "ndx8pdakcy",
+                "kind": "branch",
+                "cond": {
+                  "id": "n6kcesxkoa",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "nehs5mna9h",
+                    "kind": "ref",
+                    "name": "have"
+                  },
+                  "right": {
+                    "id": "n9h35h650a",
+                    "kind": "int",
+                    "value": "0"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "n6aovxlxqa",
+                    "kind": "return",
+                    "value": {
+                      "id": "npa9de3f3n",
+                      "kind": "bool",
+                      "value": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "njpcl9nzet",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "neeem8kcw9",
+                "kind": "branch",
+                "cond": {
+                  "id": "nzijrrtf44",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "npu2l212jp",
+                    "kind": "ref",
+                    "name": "have"
+                  },
+                  "right": {
+                    "id": "nb9i1qqzid",
+                    "kind": "int",
+                    "value": "1"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nfx1m7jch1",
+                    "kind": "do",
+                    "call": {
+                      "id": "nqfa6xd7md",
+                      "kind": "method",
+                      "object": {
+                        "id": "nsnxieh2dk",
+                        "kind": "ref",
+                        "name": "stacks"
+                      },
+                      "name": "remove",
+                      "args": [
+                        {
+                          "id": "n09a3dqcax",
+                          "kind": "ref",
+                          "name": "item"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "nipuogijhw",
+                    "kind": "do",
+                    "call": {
+                      "id": "ns17fhn23i",
+                      "kind": "method",
+                      "object": {
+                        "id": "nm3bx9edj1",
+                        "kind": "ref",
+                        "name": "quick_bar"
+                      },
+                      "name": "remove",
+                      "args": [
+                        {
+                          "id": "nyzeyu7jdo",
+                          "kind": "ref",
+                          "name": "item"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "otherwise": {
+              "id": "napvlsaz6e",
+              "kind": "otherwise",
+              "body": [
+                {
+                  "id": "n0mq7q7iaz",
+                  "kind": "assign",
+                  "op": "=",
+                  "target": {
+                    "id": "novbnu9f6n",
+                    "kind": "index",
+                    "object": {
+                      "id": "nzxl0fumot",
+                      "kind": "ref",
+                      "name": "stacks"
+                    },
+                    "index": {
+                      "id": "n1ccknd7fa",
+                      "kind": "ref",
+                      "name": "item"
+                    }
+                  },
+                  "value": {
+                    "id": "npdor26s8v",
+                    "kind": "binary",
+                    "op": "-",
+                    "left": {
+                      "id": "n7w0qi640v",
+                      "kind": "ref",
+                      "name": "have"
+                    },
+                    "right": {
+                      "id": "ni3ln635nx",
+                      "kind": "int",
+                      "value": "1"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "nswuer0gfp",
+            "kind": "emit",
+            "event": "changed",
+            "args": [
+              {
+                "id": "ntoca5rgzl",
+                "kind": "ref",
+                "name": "item"
+              },
+              {
+                "id": "ndvxitczv4",
+                "kind": "binary",
+                "op": "-",
+                "left": {
+                  "id": "nsuyrzqq5k",
+                  "kind": "ref",
+                  "name": "have"
+                },
+                "right": {
+                  "id": "nbfsfl2s7m",
+                  "kind": "int",
+                  "value": "1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n3qb9es2mn",
+            "kind": "return",
+            "value": {
+              "id": "n8x4x6kkng",
+              "kind": "bool",
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "nqtrwxppao",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "amount_of",
+        "params": [
+          {
+            "id": "nh5vfp4s0j",
+            "kind": "param",
+            "name": "item",
+            "type": {
+              "t": "text"
+            }
+          }
+        ],
+        "returns": {
+          "t": "int"
+        },
+        "body": [
+          {
+            "id": "ndxtkd1dx0",
+            "kind": "return",
+            "value": {
+              "id": "nfp7awa687",
+              "kind": "binary",
+              "op": "else",
+              "left": {
+                "id": "neft4he6vd",
+                "kind": "index",
+                "object": {
+                  "id": "n4ruygpnl1",
+                  "kind": "ref",
+                  "name": "stacks"
+                },
+                "index": {
+                  "id": "n0qyivbdjh",
+                  "kind": "ref",
+                  "name": "item"
+                }
+              },
+              "right": {
+                "id": "nekuldsyav",
+                "kind": "int",
+                "value": "0"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ninhkft8qw",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "weight",
+        "params": [],
+        "returns": {
+          "t": "float"
+        },
+        "body": [
+          {
+            "id": "nq8kfonhke",
+            "kind": "var",
+            "name": "total",
+            "value": {
+              "id": "ntlolvmd3r",
+              "kind": "float",
+              "value": "0.0"
+            }
+          },
+          {
+            "id": "nkhwn5yplr",
+            "kind": "each",
+            "names": [
+              "item",
+              "amount"
+            ],
+            "source": {
+              "id": "ns7bpv0zuq",
+              "kind": "ref",
+              "name": "stacks"
+            },
+            "body": [
+              {
+                "id": "n3cuo9uy0u",
+                "kind": "assign",
+                "op": "+=",
+                "target": {
+                  "id": "nq5yp0jd2c",
+                  "kind": "ref",
+                  "name": "total"
+                },
+                "value": {
+                  "id": "n9s571m93m",
+                  "kind": "binary",
+                  "op": "*",
+                  "left": {
+                    "id": "nh9l5jn6f1",
+                    "kind": "binary",
+                    "op": "else",
+                    "left": {
+                      "id": "nor6s2ejnx",
+                      "kind": "index",
+                      "object": {
+                        "id": "nbkvglh5q4",
+                        "kind": "ref",
+                        "name": "WEIGHTS"
+                      },
+                      "index": {
+                        "id": "nkr8wd3un1",
+                        "kind": "ref",
+                        "name": "item"
+                      }
+                    },
+                    "right": {
+                      "id": "napmvp6j7j",
+                      "kind": "float",
+                      "value": "1.0"
+                    }
+                  },
+                  "right": {
+                    "id": "nhk8kjnye9",
+                    "kind": "ref",
+                    "name": "amount"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "nmtf5horyq",
+            "kind": "return",
+            "value": {
+              "id": "nsdvk1xlru",
+              "kind": "ref",
+              "name": "total"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nh6l5yz8mj",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# The quick bar as text, counting from 1 like the slots on screen."
+        ],
+        "name": "describe",
+        "params": [],
+        "returns": {
+          "t": "text"
+        },
+        "body": [
+          {
+            "id": "n98t4z1bg4",
+            "kind": "var",
+            "name": "lines",
+            "type": {
+              "t": "list",
+              "item": {
+                "t": "text"
+              }
+            }
+          },
+          {
+            "id": "n6c0awg5x0",
+            "kind": "each",
+            "names": [
+              "slot",
+              "item"
+            ],
+            "source": {
+              "id": "nd60ee8en7",
+              "kind": "ref",
+              "name": "quick_bar"
+            },
+            "body": [
+              {
+                "id": "n96z24y4og",
+                "kind": "do",
+                "call": {
+                  "id": "njo7om3clo",
+                  "kind": "method",
+                  "object": {
+                    "id": "naxav0fej9",
+                    "kind": "ref",
+                    "name": "lines"
+                  },
+                  "name": "add",
+                  "args": [
+                    {
+                      "id": "n70ifb3gwb",
+                      "kind": "binary",
+                      "op": "+",
+                      "left": {
+                        "id": "na1rs1wvnw",
+                        "kind": "binary",
+                        "op": "+",
+                        "left": {
+                          "id": "neym38yqzt",
+                          "kind": "binary",
+                          "op": "+",
+                          "left": {
+                            "id": "ni7uewzrgu",
+                            "kind": "binary",
+                            "op": "+",
+                            "left": {
+                              "id": "nsei7hmd4n",
+                              "kind": "binary",
+                              "op": "+",
+                              "left": {
+                                "id": "n5o4me42n3",
+                                "kind": "binary",
+                                "op": "+",
+                                "left": {
+                                  "id": "nadjcazhni",
+                                  "kind": "binary",
+                                  "op": "+",
+                                  "left": {
+                                    "id": "nvdbj99yhu",
+                                    "kind": "ref",
+                                    "name": "slot"
+                                  },
+                                  "right": {
+                                    "id": "njovwxjfat",
+                                    "kind": "text",
+                                    "value": ". "
+                                  }
+                                },
+                                "right": {
+                                  "id": "nlv5uy2dhz",
+                                  "kind": "ref",
+                                  "name": "item"
+                                }
+                              },
+                              "right": {
+                                "id": "n4fo3bxmf8",
+                                "kind": "text",
+                                "value": " x"
+                              }
+                            },
+                            "right": {
+                              "id": "nlrjpajyel",
+                              "kind": "call",
+                              "name": "amount_of",
+                              "args": [
+                                {
+                                  "id": "n2edaptbbe",
+                                  "kind": "ref",
+                                  "name": "item"
+                                }
+                              ]
+                            }
+                          },
+                          "right": {
+                            "id": "nzdi3jaine",
+                            "kind": "text",
+                            "value": " ("
+                          }
+                        },
+                        "right": {
+                          "id": "nelry8qzpt",
+                          "kind": "call",
+                          "name": "rarity",
+                          "args": [
+                            {
+                              "id": "ntpeflt9v4",
+                              "kind": "ref",
+                              "name": "item"
+                            }
+                          ]
+                        }
+                      },
+                      "right": {
+                        "id": "n4bugyw2o9",
+                        "kind": "text",
+                        "value": ")"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "nz6k2omgdd",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "ncs3063ljp",
+                "kind": "branch",
+                "cond": {
+                  "id": "nhbiib2q4m",
+                  "kind": "member",
+                  "object": {
+                    "id": "nigc1srhe0",
+                    "kind": "ref",
+                    "name": "lines"
+                  },
+                  "name": "is_empty"
+                },
+                "body": [
+                  {
+                    "id": "nqw6aw1ckq",
+                    "kind": "return",
+                    "value": {
+                      "id": "nj3rjtoilu",
+                      "kind": "text",
+                      "value": "empty"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n825pwktxn",
+            "kind": "return",
+            "value": {
+              "id": "ntilxpm3l7",
+              "kind": "method",
+              "object": {
+                "id": "ntqy1kftko",
+                "kind": "ref",
+                "name": "lines"
+              },
+              "name": "join",
+              "args": [
+                {
+                  "id": "n6q83cywoj",
+                  "kind": "text",
+                  "value": ", "
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "np0cdtylpg",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "rarity",
+        "params": [
+          {
+            "id": "nxtclpixfn",
+            "kind": "param",
+            "name": "item",
+            "type": {
+              "t": "text"
+            }
+          }
+        ],
+        "returns": {
+          "t": "enum",
+          "name": "Rarity"
+        },
+        "body": [
+          {
+            "id": "nex8wzef34",
+            "kind": "match",
+            "subject": {
+              "id": "nlimf3709r",
+              "kind": "ref",
+              "name": "item"
+            },
+            "cases": [
+              {
+                "id": "nc6n7qrnzk",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "ntcr1cewid",
+                    "kind": "text",
+                    "value": "sword"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "npl4bikfsw",
+                    "kind": "return",
+                    "value": {
+                      "id": "nmgre9gar1",
+                      "kind": "member",
+                      "object": {
+                        "id": "n3etw98m30",
+                        "kind": "ref",
+                        "name": "Rarity"
+                      },
+                      "name": "Epic"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "npk8nyduns",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "nowta2fil8",
+                    "kind": "text",
+                    "value": "potion"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "nsn9bfmzq0",
+                    "kind": "return",
+                    "value": {
+                      "id": "nehpbmoxu3",
+                      "kind": "member",
+                      "object": {
+                        "id": "nznm7gqofd",
+                        "kind": "ref",
+                        "name": "Rarity"
+                      },
+                      "name": "Rare"
+                    }
+                  }
+                ]
+              }
+            ],
+            "otherwise": {
+              "id": "nkcmkxjamm",
+              "kind": "otherwise",
+              "body": [
+                {
+                  "id": "njv0jxt4qo",
+                  "kind": "return",
+                  "value": {
+                    "id": "n6z8fwq27r",
+                    "kind": "member",
+                    "object": {
+                      "id": "n2su0j5iy0",
+                      "kind": "ref",
+                      "name": "Rarity"
+                    },
+                    "name": "Common"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {},
+    "frames": []
+  }
+}

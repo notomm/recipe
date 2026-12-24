@@ -1,0 +1,2065 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "title": "Recipe sidecar (*.recp.ir.json), version 1",
+  "description": "The canonical form of a Recipe script: its tree with stable node IDs, and where the nodes sit in the visual view. Made by tools/write-schema.mjs; do not edit.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "script"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "recipe-ir"
+    },
+    "version": {
+      "const": 1
+    },
+    "script": {
+      "$ref": "#/$defs/script"
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "collapsed": {
+                "const": true
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "x",
+              "y",
+              "w",
+              "h",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              }
+            }
+          }
+        },
+        "view": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "zoom"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "zoom": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "description": "Random, and kept for as long as the node exists."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "not": {
+        "enum": [
+          "False",
+          "None",
+          "True",
+          "and",
+          "array",
+          "break",
+          "case",
+          "const",
+          "continue",
+          "def",
+          "dict",
+          "dictionary",
+          "elif",
+          "else",
+          "elseif",
+          "emit",
+          "enum",
+          "event",
+          "false",
+          "fn",
+          "for",
+          "foreach",
+          "func",
+          "function",
+          "if",
+          "in",
+          "leave",
+          "let",
+          "list",
+          "match",
+          "nil",
+          "none",
+          "not",
+          "null",
+          "nullptr",
+          "of",
+          "on",
+          "or",
+          "prop",
+          "recp",
+          "repeat",
+          "return",
+          "script",
+          "self",
+          "signal",
+          "skip",
+          "step",
+          "stop",
+          "switch",
+          "table",
+          "this",
+          "to",
+          "true",
+          "var",
+          "while"
+        ]
+      }
+    },
+    "comment": {
+      "type": "string",
+      "pattern": "^#[^\\n\\r]*$"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "const": ""
+          },
+          {
+            "$ref": "#/$defs/comment"
+          }
+        ]
+      },
+      "description": "Comments and blank lines (\"\")."
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "type": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "t"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "enum": [
+                "float",
+                "int",
+                "bool",
+                "text",
+                "vec2",
+                "vec3",
+                "actor"
+              ]
+            },
+            "word": {
+              "enum": [
+                "decimal",
+                "whole"
+              ],
+              "description": "Another accepted spelling."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "t",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "enum": [
+                "list",
+                "array"
+              ]
+            },
+            "item": {
+              "$ref": "#/$defs/type"
+            },
+            "brackets": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "t",
+            "key",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "const": "dictionary"
+            },
+            "key": {
+              "$ref": "#/$defs/type"
+            },
+            "value": {
+              "$ref": "#/$defs/type"
+            },
+            "word": {
+              "const": "table"
+            },
+            "brackets": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "t",
+            "of"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "const": "optional"
+            },
+            "of": {
+              "$ref": "#/$defs/type"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "t",
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "t": {
+              "const": "enum"
+            },
+            "name": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        }
+      ]
+    },
+    "script": {
+      "title": "Script",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "script"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-decl"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "const": {
+      "title": "Constant",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "const"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "prop": {
+      "title": "Property",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "prop"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "form": {
+          "enum": [
+            "pair",
+            "range"
+          ]
+        },
+        "min": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "max": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "var": {
+      "title": "Variable",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "var"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "bare": {
+          "const": true
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "enum": {
+      "title": "Enum",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "enum"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "event": {
+      "title": "Event",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "params"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "event"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-param"
+          }
+        }
+      }
+    },
+    "fn": {
+      "title": "Function",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "params",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "fn"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "word": {
+          "enum": [
+            "fn",
+            "recp"
+          ]
+        },
+        "colon": {
+          "const": true
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-param"
+          }
+        },
+        "returns": {
+          "$ref": "#/$defs/type"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "on": {
+      "title": "On event",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "event",
+        "args",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "on"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "of": {
+          "$ref": "#/$defs/name"
+        },
+        "event": {
+          "$ref": "#/$defs/name"
+        },
+        "filter": {
+          "type": "string"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "param": {
+      "title": "Input",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "param"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "assign": {
+      "title": "Set",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "op",
+        "target",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "assign"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "op": {
+          "enum": [
+            "=",
+            "+=",
+            "-=",
+            "*=",
+            "/="
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "do": {
+      "title": "Do",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "call"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "do"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "call": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "if": {
+      "title": "If",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "branches"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "if"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-branch"
+          },
+          "minItems": 1
+        },
+        "otherwise": {
+          "$ref": "#/$defs/any-otherwise"
+        }
+      }
+    },
+    "branch": {
+      "title": "When",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "cond",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "branch"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "cond": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "otherwise": {
+      "title": "Else",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "otherwise"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "each": {
+      "title": "For each",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "names",
+        "source",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "each"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1
+        },
+        "comma": {
+          "const": true
+        },
+        "source": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "range": {
+      "title": "Count",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "from",
+        "to",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "range"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "form": {
+          "enum": [
+            "pair",
+            "range"
+          ]
+        },
+        "by": {
+          "const": true
+        },
+        "from": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "to": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "step": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "repeat": {
+      "title": "Repeat",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "count",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "repeat"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "count": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "times": {
+          "const": true
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "while": {
+      "title": "While",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "cond",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "while"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "cond": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "stop": {
+      "title": "Stop loop",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "stop"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "word": {
+          "enum": [
+            "break"
+          ]
+        }
+      }
+    },
+    "skip": {
+      "title": "Skip to next",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "skip"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "word": {
+          "enum": [
+            "continue"
+          ]
+        }
+      }
+    },
+    "return": {
+      "title": "Return",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "return"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "word": {
+          "enum": [
+            "leave"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "emit": {
+      "title": "Emit",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "event",
+        "args"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "emit"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "multiline": {
+          "const": true,
+          "description": "One item per line."
+        },
+        "event": {
+          "$ref": "#/$defs/name"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-expr"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "match": {
+      "title": "Match",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "subject",
+        "cases"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "match"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "colon": {
+          "const": true
+        },
+        "subject": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-case"
+          }
+        },
+        "otherwise": {
+          "$ref": "#/$defs/any-otherwise"
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "case": {
+      "title": "Case",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "values",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "case"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "word": {
+          "enum": [
+            "case"
+          ]
+        },
+        "colon": {
+          "const": true
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-expr"
+          },
+          "minItems": 1
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-stmt"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "int": {
+      "title": "Whole number",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "int"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^(?:[0-9](_?[0-9])*)$"
+        }
+      }
+    },
+    "float": {
+      "title": "Number",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "float"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^(?:[0-9](_?[0-9])*(\\.[0-9](_?[0-9])*%?|%))$"
+        }
+      }
+    },
+    "text": {
+      "title": "Text",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "text"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "interp": {
+      "title": "Text with values",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "parts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "interp"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-expr"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "bool": {
+      "title": "True or false",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "bool"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "value": {
+          "type": "boolean"
+        }
+      }
+    },
+    "none": {
+      "title": "None",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "none"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "word": {
+          "enum": [
+            "null"
+          ]
+        }
+      }
+    },
+    "self": {
+      "title": "Self",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "self"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        }
+      }
+    },
+    "ref": {
+      "title": "Get",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "ref"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "list": {
+      "title": "List",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "list"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "multiline": {
+          "const": true,
+          "description": "One item per line."
+        },
+        "array": {
+          "enum": [
+            "word",
+            "square"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-expr"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "dictionary"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "multiline": {
+          "const": true,
+          "description": "One item per line."
+        },
+        "word": {
+          "enum": [
+            "table"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-pair"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "pair": {
+      "title": "Entry",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "pair"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "key": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "call": {
+      "title": "Call",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "args"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "call"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "multiline": {
+          "const": true,
+          "description": "One item per line."
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "words": {
+          "enum": [
+            "joined",
+            "from"
+          ]
+        },
+        "speed": {
+          "const": true
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-expr"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "method": {
+      "title": "Call on",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "object",
+        "name",
+        "args"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "method"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "multiline": {
+          "const": true,
+          "description": "One item per line."
+        },
+        "object": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "words": {
+          "enum": [
+            "joined",
+            "from"
+          ]
+        },
+        "speed": {
+          "const": true
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/any-expr"
+          }
+        },
+        "tail": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "member": {
+      "title": "Part of",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "object",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "member"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "object": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "index": {
+      "title": "Item at",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "object",
+        "index"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "index"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "square": {
+          "const": true
+        },
+        "object": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "index": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "unary": {
+      "title": "Not / minus",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "op",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "unary"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "op": {
+          "enum": [
+            "-",
+            "not"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "binary": {
+      "title": "Operator",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "op",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "binary"
+        },
+        "lead": {
+          "$ref": "#/$defs/lines"
+        },
+        "trail": {
+          "$ref": "#/$defs/comment"
+        },
+        "paren": {
+          "const": true,
+          "description": "Brackets the author wrote although the grouping does not need them."
+        },
+        "op": {
+          "enum": [
+            "of",
+            "else",
+            "or",
+            "and",
+            "==",
+            "!=",
+            "<",
+            "<=",
+            ">",
+            ">=",
+            "+",
+            "-",
+            "*",
+            "/",
+            "%"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/any-expr"
+        },
+        "right": {
+          "$ref": "#/$defs/any-expr"
+        }
+      }
+    },
+    "any-script": {
+      "$ref": "#/$defs/script"
+    },
+    "any-decl": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/const"
+        },
+        {
+          "$ref": "#/$defs/prop"
+        },
+        {
+          "$ref": "#/$defs/var"
+        },
+        {
+          "$ref": "#/$defs/enum"
+        },
+        {
+          "$ref": "#/$defs/event"
+        },
+        {
+          "$ref": "#/$defs/fn"
+        },
+        {
+          "$ref": "#/$defs/on"
+        }
+      ]
+    },
+    "any-stmt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/var"
+        },
+        {
+          "$ref": "#/$defs/assign"
+        },
+        {
+          "$ref": "#/$defs/do"
+        },
+        {
+          "$ref": "#/$defs/if"
+        },
+        {
+          "$ref": "#/$defs/each"
+        },
+        {
+          "$ref": "#/$defs/range"
+        },
+        {
+          "$ref": "#/$defs/repeat"
+        },
+        {
+          "$ref": "#/$defs/while"
+        },
+        {
+          "$ref": "#/$defs/stop"
+        },
+        {
+          "$ref": "#/$defs/skip"
+        },
+        {
+          "$ref": "#/$defs/return"
+        },
+        {
+          "$ref": "#/$defs/emit"
+        },
+        {
+          "$ref": "#/$defs/match"
+        }
+      ]
+    },
+    "any-param": {
+      "$ref": "#/$defs/param"
+    },
+    "any-branch": {
+      "$ref": "#/$defs/branch"
+    },
+    "any-otherwise": {
+      "$ref": "#/$defs/otherwise"
+    },
+    "any-case": {
+      "$ref": "#/$defs/case"
+    },
+    "any-expr": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/int"
+        },
+        {
+          "$ref": "#/$defs/float"
+        },
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "$ref": "#/$defs/interp"
+        },
+        {
+          "$ref": "#/$defs/bool"
+        },
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "$ref": "#/$defs/self"
+        },
+        {
+          "$ref": "#/$defs/ref"
+        },
+        {
+          "$ref": "#/$defs/list"
+        },
+        {
+          "$ref": "#/$defs/dictionary"
+        },
+        {
+          "$ref": "#/$defs/call"
+        },
+        {
+          "$ref": "#/$defs/method"
+        },
+        {
+          "$ref": "#/$defs/member"
+        },
+        {
+          "$ref": "#/$defs/index"
+        },
+        {
+          "$ref": "#/$defs/unary"
+        },
+        {
+          "$ref": "#/$defs/binary"
+        }
+      ]
+    },
+    "any-pair": {
+      "$ref": "#/$defs/pair"
+    }
+  }
+}

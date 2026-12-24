@@ -1,0 +1,228 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "format": "recipe-ir",
+  "version": 1,
+  "script": {
+    "id": "nddcqqgxtg",
+    "kind": "script",
+    "lead": [
+      "# The mouse hole. Its door is gone once all the cheese is eaten, and then the mouse can go home."
+    ],
+    "name": "Hole",
+    "body": [
+      {
+        "id": "nqbusb1887",
+        "kind": "event",
+        "lead": [
+          ""
+        ],
+        "name": "opened",
+        "params": []
+      },
+      {
+        "id": "nf3ebqmlps",
+        "kind": "event",
+        "name": "reached",
+        "params": []
+      },
+      {
+        "id": "ne40dah1hx",
+        "kind": "var",
+        "lead": [
+          ""
+        ],
+        "name": "is_open",
+        "value": {
+          "id": "n3c91bad1o",
+          "kind": "bool",
+          "value": false
+        }
+      },
+      {
+        "id": "n7lovvvge9",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "start",
+        "args": [],
+        "body": [
+          {
+            "id": "n33b1hdiur",
+            "kind": "do",
+            "call": {
+              "id": "nouyick4zs",
+              "kind": "call",
+              "name": "set_text",
+              "words": "joined",
+              "args": [
+                {
+                  "id": "nryddo9kih",
+                  "kind": "self"
+                },
+                {
+                  "id": "n59rsbp9kr",
+                  "kind": "text",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "nhqfdbjvul",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Game",
+        "event": "all_eaten",
+        "args": [],
+        "body": [
+          {
+            "id": "nm5y7aq9ve",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nnas7omblh",
+              "kind": "ref",
+              "name": "is_open"
+            },
+            "value": {
+              "id": "nlkyevak7e",
+              "kind": "bool",
+              "value": true
+            }
+          },
+          {
+            "id": "nysizfq7za",
+            "kind": "do",
+            "call": {
+              "id": "nj10qbe7hi",
+              "kind": "call",
+              "name": "set_text",
+              "words": "joined",
+              "args": [
+                {
+                  "id": "n0lvyag4ly",
+                  "kind": "self"
+                },
+                {
+                  "id": "nmzt8qmh2l",
+                  "kind": "text",
+                  "value": "HOME"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n8qfgbw47v",
+            "kind": "each",
+            "names": [
+              "door"
+            ],
+            "source": {
+              "id": "nf8q2nthm8",
+              "kind": "call",
+              "name": "find_all",
+              "args": [
+                {
+                  "id": "nlsrlbs2um",
+                  "kind": "text",
+                  "value": "door"
+                }
+              ]
+            },
+            "body": [
+              {
+                "id": "nfpg7y46mz",
+                "kind": "do",
+                "call": {
+                  "id": "nn9ba8eo45",
+                  "kind": "call",
+                  "name": "destroy",
+                  "args": [
+                    {
+                      "id": "nljhsumsjk",
+                      "kind": "ref",
+                      "name": "door"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "nwgmms25ur",
+            "kind": "emit",
+            "event": "opened",
+            "args": []
+          }
+        ]
+      },
+      {
+        "id": "n84ls94dfi",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "overlap",
+        "args": [
+          "other"
+        ],
+        "body": [
+          {
+            "id": "nbdinfuk13",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nh0xnozpe5",
+                "kind": "branch",
+                "cond": {
+                  "id": "nydfuw5l0y",
+                  "kind": "binary",
+                  "op": "and",
+                  "left": {
+                    "id": "nz1gxjnsaq",
+                    "kind": "ref",
+                    "name": "is_open"
+                  },
+                  "right": {
+                    "id": "n25efa072l",
+                    "kind": "method",
+                    "object": {
+                      "id": "n0qthepyn2",
+                      "kind": "ref",
+                      "name": "other"
+                    },
+                    "name": "has_tag",
+                    "args": [
+                      {
+                        "id": "notl1eipi9",
+                        "kind": "text",
+                        "value": "player"
+                      }
+                    ]
+                  }
+                },
+                "body": [
+                  {
+                    "id": "ncy1q5ocr6",
+                    "kind": "emit",
+                    "event": "reached",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {},
+    "frames": []
+  }
+}

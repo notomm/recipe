@@ -1,0 +1,30 @@
+# Hears events of other scripts.
+script Ears
+
+event heard(total: int)
+
+var total = 0
+
+on start
+    log("ears open")
+
+on Coin.scored(points, how, spots, finder, coin)
+    total += points
+    var mine = spots
+    mine.add(vec2(0, 0))
+    log("{coin.name} {how} {points} {mine} {spots} {finder} {coin.pos}")
+    helper(points)
+    if total > 100
+        emit heard(total)
+
+on Coin.silent
+    log("silent")
+
+on Ears.heard(n, who)
+    log("own {n} {who = self}")
+
+func helper(n: int)
+    for i in 1 to n
+        if i > 2
+            stop
+        log("help {i}")

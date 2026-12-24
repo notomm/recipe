@@ -1,0 +1,1705 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://recipe/mouse_recipe.gd" id="mouse_recipe_gd"]
+[ext_resource type="Script" path="res://recipe/cat_recipe.gd" id="cat_recipe_gd"]
+[ext_resource type="Script" path="res://recipe/cheese_recipe.gd" id="cheese_recipe_gd"]
+[ext_resource type="Script" path="res://recipe/hole_recipe.gd" id="hole_recipe_gd"]
+[ext_resource type="Script" path="res://recipe/game_recipe.gd" id="game_recipe_gd"]
+[ext_resource type="AudioStream" path="res://sounds/start.wav" id="start_wav"]
+[ext_resource type="AudioStream" path="res://sounds/eat.wav" id="eat_wav"]
+[ext_resource type="AudioStream" path="res://sounds/dash.wav" id="dash_wav"]
+[ext_resource type="AudioStream" path="res://sounds/alarm.wav" id="alarm_wav"]
+[ext_resource type="AudioStream" path="res://sounds/caught.wav" id="caught_wav"]
+[ext_resource type="AudioStream" path="res://sounds/open.wav" id="open_wav"]
+[ext_resource type="AudioStream" path="res://sounds/win.wav" id="win_wav"]
+
+[sub_resource type="StandardMaterial3D" id="Wood0"]
+albedo_color = Color(0.42, 0.25, 0.15, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Wood1"]
+albedo_color = Color(0.5, 0.31, 0.19, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Wood2"]
+albedo_color = Color(0.27, 0.33, 0.4, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Wood3"]
+albedo_color = Color(0.45, 0.2, 0.19, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+albedo_color = Color(0.16, 0.17, 0.24, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Top"]
+albedo_color = Color(0.4, 0.37, 0.33, 1)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MouseFur"]
+albedo_color = Color(0.72, 0.72, 0.78, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Pink"]
+albedo_color = Color(0.95, 0.6, 0.62, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.05, 0.05, 0.07, 1)
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="CatFur"]
+albedo_color = Color(0.85, 0.45, 0.16, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="CatEye"]
+albedo_color = Color(0.6, 1, 0.3, 1)
+roughness = 0.75
+emission_enabled = true
+emission = Color(0.6, 1, 0.3, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="StandardMaterial3D" id="Cheese"]
+albedo_color = Color(1, 0.78, 0.2, 1)
+roughness = 0.75
+emission_enabled = true
+emission = Color(1, 0.6, 0.1, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(1, 0.86, 0.35, 1)
+roughness = 0.2
+metallic = 0.9
+emission_enabled = true
+emission = Color(1, 0.65, 0.1, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="BoxMesh" id="Box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="SphereMesh" id="Ball"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="Cone"]
+top_radius = 0.0
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 16
+
+[sub_resource type="PrismMesh" id="Wedge"]
+size = Vector3(0.5, 0.42, 0.3)
+
+[sub_resource type="BoxShape3D" id="Solid"]
+size = Vector3(1, 1.4, 1)
+
+[sub_resource type="SphereShape3D" id="Round"]
+radius = 0.3
+
+[sub_resource type="SphereShape3D" id="Touch"]
+radius = 0.35
+
+[sub_resource type="Shader" id="Tiles"]
+code = "shader_type spatial;
+varying vec3 place;
+void vertex() { place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 cell = floor(place.xz + 0.5);
+	vec2 rim = abs(fract(place.xz + 0.5) - 0.5);
+	float odd = mod(cell.x + cell.y, 2.0);
+	ALBEDO = mix(vec3(0.17, 0.19, 0.25), vec3(0.36, 0.37, 0.4), odd) * (max(rim.x, rim.y) > 0.485 ? 0.55 : 1.0);
+	ROUGHNESS = 0.45;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="Floor"]
+shader = SubResource("Tiles")
+
+[sub_resource type="Environment" id="Night"]
+background_mode = 1
+background_color = Color(0.02, 0.025, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.52, 0.8, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+transparency = 1
+shading_mode = 0
+no_depth_test = true
+render_priority = 10
+albedo_color = Color(0.03, 0.035, 0.07, 0.86)
+
+[sub_resource type="QuadMesh" id="Sheet"]
+size = Vector2(5.4, 2.3)
+
+[node name="Kitchen" type="Node3D"]
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("Night")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, 0.35, -0.49, 0, 0.81, 0.58, 0.6, -0.47, 0.65, 0, 12, 0)
+light_color = Color(0.66, 0.76, 1, 1)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Lamp1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.2, -7.5)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.2, -4)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 4.2, -7.5)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.5
+omni_range = 7.0
+
+[node name="Tiles" type="MeshInstance3D" parent="."]
+transform = Transform3D(17, 0, 0, 0, 1, 0, 0, 0, 11, 9, -0.5, -6)
+mesh = SubResource("Box")
+material_override = SubResource("Floor")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Block1" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block1"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block2" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block2"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block3" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block3"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block4" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block4"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block5" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block5"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block6" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block6"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block7" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block7"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block8" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block8"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block9" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block9"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block10" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block10"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block11" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block11"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block12" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block12"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block13" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block13"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block14" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block14"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block15" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block15"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block16" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block16"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block17" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -11)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block17"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block18" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -10)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block18"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block19" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -10)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block19"]
+transform = Transform3D(0.94, 0, 0, 0, 0.7, 0, 0, 0, 0.94, 0, 0.35, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block19"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.725, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block20" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -10)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block20"]
+transform = Transform3D(0.94, 0, 0, 0, 1.06, 0, 0, 0, 0.94, 0, 0.53, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood0")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block20"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 1.085, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block21" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -10)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block21"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block22" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block22"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block23" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block23"]
+transform = Transform3D(0.94, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0.41, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block23"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.845, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block24" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block24"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block24"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block25" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block25"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block25"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block26" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block26"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block26"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block27" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block27"]
+transform = Transform3D(0.94, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0.41, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood1")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block27"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.845, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block28" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block28"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block28"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block29" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block29"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block30" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -8)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block30"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block31" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -8)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block31"]
+transform = Transform3D(0.94, 0, 0, 0, 1.06, 0, 0, 0, 0.94, 0, 0.53, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood1")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block31"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 1.085, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block32" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -8)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block32"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block32"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block33" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -8)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block33"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block34" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block34"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block35" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block35"]
+transform = Transform3D(0.94, 0, 0, 0, 1.06, 0, 0, 0, 0.94, 0, 0.53, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood0")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block35"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 1.085, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block36" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block36"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block36"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block37" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block37"]
+transform = Transform3D(0.94, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0.41, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block37"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.845, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block38" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block38"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block39" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block39"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block40" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block40"]
+transform = Transform3D(0.94, 0, 0, 0, 1.06, 0, 0, 0, 0.94, 0, 0.53, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood0")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block40"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 1.085, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block41" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block41"]
+transform = Transform3D(0.94, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0.41, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood0")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block41"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.845, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block42" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block42"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block42"]
+transform = Transform3D(0.94, 0, 0, 0, 1.06, 0, 0, 0, 0.94, 0, 0.53, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block42"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 1.085, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block43" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block43"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block43"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block44" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block44"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block44"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block45" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block45"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block45"]
+transform = Transform3D(0.94, 0, 0, 0, 0.7, 0, 0, 0, 0.94, 0, 0.35, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood0")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block45"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.725, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block46" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block46"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block46"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block46"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block47" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -5)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block47"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block47"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block48" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block48"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block48"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block49" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -4)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block49"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block49"]
+transform = Transform3D(0.94, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0.41, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood0")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block49"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.845, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block50" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -4)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block50"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block50"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood0")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block50"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block51" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -4)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block51"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block51"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block52" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block52"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block52"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block53" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block53"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block53"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block53"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block54" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block54"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block54"]
+transform = Transform3D(0.94, 0, 0, 0, 0.7, 0, 0, 0, 0.94, 0, 0.35, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood1")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block54"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.725, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block55" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block55"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block55"]
+transform = Transform3D(0.94, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0.41, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood1")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block55"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.845, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block56" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block56"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block56"]
+transform = Transform3D(0.94, 0, 0, 0, 0.82, 0, 0, 0, 0.94, 0, 0.41, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block56"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.845, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block57" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block57"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block57"]
+transform = Transform3D(0.94, 0, 0, 0, 0.7, 0, 0, 0, 0.94, 0, 0.35, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block57"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.725, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block58" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block58"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block58"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood1")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block58"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block59" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -3)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block59"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block59"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block60" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block60"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block60"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block61" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block61"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block61"]
+transform = Transform3D(0.94, 0, 0, 0, 0.94, 0, 0, 0, 0.94, 0, 0.47, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood2")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block61"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 0.965, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block62" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block62"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block62"]
+transform = Transform3D(0.94, 0, 0, 0, 1.06, 0, 0, 0, 0.94, 0, 0.53, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood1")
+
+[node name="Top" type="MeshInstance3D" parent="Furniture/Block62"]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 0, 1.085, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Top")
+
+[node name="Block63" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block63"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block63"]
+transform = Transform3D(1, 0, 0, 0, 1.1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block64" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block64"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block64"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block65" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block65"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block65"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block66" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block66"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block66"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block67" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block67"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block67"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block68" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block68"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block68"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block69" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block69"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block69"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block70" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block70"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block70"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block71" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block71"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block71"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block72" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block72"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block72"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block73" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block73"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block73"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block74" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block74"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block74"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block75" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block75"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block75"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block76" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block76"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block76"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block77" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block77"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block77"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block78" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block78"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block78"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Block79" type="StaticBody3D" parent="Furniture" groups=["wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Furniture/Block79"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Furniture/Block79"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Edge")
+
+[node name="Mouse" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -2)
+motion_mode = 1
+
+[node name="Shape" type="CollisionShape3D" parent="Mouse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Round")
+
+[node name="Body" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.36, 0, 0, 0, 0.34, 0, 0, 0, 0.56, 0, 0.22, 0.06)
+mesh = SubResource("Ball")
+material_override = SubResource("MouseFur")
+
+[node name="Head" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.27, 0, 0, 0, 0.26, 0, 0, 0, 0.32, 0, 0.28, -0.24)
+mesh = SubResource("Ball")
+material_override = SubResource("MouseFur")
+
+[node name="Nose" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.07, 0, 0, 0, 0.07, 0, 0, 0, 0.07, 0, 0.27, -0.41)
+mesh = SubResource("Ball")
+material_override = SubResource("Pink")
+
+[node name="LeftEar" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.06, -0.138, 0.45, -0.18)
+mesh = SubResource("Ball")
+material_override = SubResource("Pink")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, -0.09, 0.33, -0.36)
+mesh = SubResource("Ball")
+material_override = SubResource("Dark")
+
+[node name="RightEar" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.06, 0.138, 0.45, -0.18)
+mesh = SubResource("Ball")
+material_override = SubResource("Pink")
+
+[node name="RightEye" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0.09, 0.33, -0.36)
+mesh = SubResource("Ball")
+material_override = SubResource("Dark")
+
+[node name="Tail" type="MeshInstance3D" parent="Mouse"]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.42, 0, 0.14, 0.5)
+mesh = SubResource("Box")
+material_override = SubResource("Pink")
+
+[node name="MouseRecipe" type="Node" parent="Mouse"]
+script = ExtResource("mouse_recipe_gd")
+
+[node name="Cat1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -9)
+
+[node name="Body" type="MeshInstance3D" parent="Cat1"]
+transform = Transform3D(0.5, 0, 0, 0, 0.52, 0, 0, 0, 0.86, 0, 0.34, 0.1)
+mesh = SubResource("Ball")
+material_override = SubResource("CatFur")
+
+[node name="Head" type="MeshInstance3D" parent="Cat1"]
+transform = Transform3D(0.48, 0, 0, 0, 0.44, 0, 0, 0, 0.44, 0, 0.58, -0.32)
+mesh = SubResource("Ball")
+material_override = SubResource("CatFur")
+
+[node name="LeftEar" type="MeshInstance3D" parent="Cat1"]
+transform = Transform3D(0.17, 0, 0, 0, 0.24, 0, 0, 0, 0.12, -0.15, 0.83, -0.3)
+mesh = SubResource("Cone")
+material_override = SubResource("CatFur")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Cat1"]
+transform = Transform3D(0.09, 0, 0, 0, 0.1, 0, 0, 0, 0.06, -0.1, 0.63, -0.51)
+mesh = SubResource("Ball")
+material_override = SubResource("CatEye")
+
+[node name="RightEar" type="MeshInstance3D" parent="Cat1"]
+transform = Transform3D(0.17, 0, 0, 0, 0.24, 0, 0, 0, 0.12, 0.15, 0.83, -0.3)
+mesh = SubResource("Cone")
+material_override = SubResource("CatFur")
+
+[node name="RightEye" type="MeshInstance3D" parent="Cat1"]
+transform = Transform3D(0.09, 0, 0, 0, 0.1, 0, 0, 0, 0.06, 0.1, 0.63, -0.51)
+mesh = SubResource("Ball")
+material_override = SubResource("CatEye")
+
+[node name="Tail" type="MeshInstance3D" parent="Cat1"]
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, 0, 0.62, 0.56)
+mesh = SubResource("Box")
+material_override = SubResource("CatFur")
+
+[node name="Sign" type="Label3D" parent="Cat1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.35, 0.25, 1)
+text = ""
+font_size = 160
+outline_size = 36
+
+[node name="CatRecipe" type="Node" parent="Cat1"]
+script = ExtResource("cat_recipe_gd")
+
+[node name="Cat2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -9)
+
+[node name="Body" type="MeshInstance3D" parent="Cat2"]
+transform = Transform3D(0.5, 0, 0, 0, 0.52, 0, 0, 0, 0.86, 0, 0.34, 0.1)
+mesh = SubResource("Ball")
+material_override = SubResource("CatFur")
+
+[node name="Head" type="MeshInstance3D" parent="Cat2"]
+transform = Transform3D(0.48, 0, 0, 0, 0.44, 0, 0, 0, 0.44, 0, 0.58, -0.32)
+mesh = SubResource("Ball")
+material_override = SubResource("CatFur")
+
+[node name="LeftEar" type="MeshInstance3D" parent="Cat2"]
+transform = Transform3D(0.17, 0, 0, 0, 0.24, 0, 0, 0, 0.12, -0.15, 0.83, -0.3)
+mesh = SubResource("Cone")
+material_override = SubResource("CatFur")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Cat2"]
+transform = Transform3D(0.09, 0, 0, 0, 0.1, 0, 0, 0, 0.06, -0.1, 0.63, -0.51)
+mesh = SubResource("Ball")
+material_override = SubResource("CatEye")
+
+[node name="RightEar" type="MeshInstance3D" parent="Cat2"]
+transform = Transform3D(0.17, 0, 0, 0, 0.24, 0, 0, 0, 0.12, 0.15, 0.83, -0.3)
+mesh = SubResource("Cone")
+material_override = SubResource("CatFur")
+
+[node name="RightEye" type="MeshInstance3D" parent="Cat2"]
+transform = Transform3D(0.09, 0, 0, 0, 0.1, 0, 0, 0, 0.06, 0.1, 0.63, -0.51)
+mesh = SubResource("Ball")
+material_override = SubResource("CatEye")
+
+[node name="Tail" type="MeshInstance3D" parent="Cat2"]
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, 0, 0.62, 0.56)
+mesh = SubResource("Box")
+material_override = SubResource("CatFur")
+
+[node name="Sign" type="Label3D" parent="Cat2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.35, 0.25, 1)
+text = ""
+font_size = 160
+outline_size = 36
+
+[node name="CatRecipe" type="Node" parent="Cat2"]
+script = ExtResource("cat_recipe_gd")
+
+[node name="Cheese1" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.4, -10)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese1"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese1"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese2" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.4, -10)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese2"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese2"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese3" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.4, -8)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese3"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese3"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese4" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.4, -8)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese4"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese4"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese5" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.4, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese5"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese5"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese6" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.4, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese6"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese6"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese7" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.4, -4)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese7"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese7"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese8" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.4, -4)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese8"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese8"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese9" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.4, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese9"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese9"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese10" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.4, -2)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese10"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Cheese")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese10"]
+script = ExtResource("cheese_recipe_gd")
+
+[node name="Cheese11" type="Area3D" parent="." groups=["cheese"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.4, -9)
+
+[node name="Shape" type="CollisionShape3D" parent="Cheese11"]
+shape = SubResource("Touch")
+
+[node name="Wedge" type="MeshInstance3D" parent="Cheese11"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+mesh = SubResource("Wedge")
+material_override = SubResource("Gold")
+
+[node name="CheeseRecipe" type="Node" parent="Cheese11"]
+script = ExtResource("cheese_recipe_gd")
+points = 5
+turn_speed = 200.0
+
+[node name="Hole" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Hole"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.1)
+shape = SubResource("Touch")
+
+[node name="Dark" type="MeshInstance3D" parent="Hole"]
+transform = Transform3D(0.95, 0, 0, 0, 0.08, 0, 0, 0, 0.95, 0, 0, 0)
+mesh = SubResource("Ball")
+material_override = SubResource("Dark")
+
+[node name="Sign" type="Label3D" parent="Hole"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.55, 1, 0.6, 1)
+text = ""
+font_size = 96
+outline_size = 24
+
+[node name="HoleRecipe" type="Node" parent="Hole"]
+script = ExtResource("hole_recipe_gd")
+
+[node name="Door" type="StaticBody3D" parent="." groups=["door", "wall"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -1)
+
+[node name="Shape" type="CollisionShape3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Solid")
+
+[node name="Body" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.4, 0, 0.3, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Wood3")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.545, 0.839, 0, -0.839, 0.545, 9, 12.6, 2.1)
+fov = 46.0
+
+[node name="Status" type="Label3D" parent="Camera" groups=["status"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, -5)
+no_depth_test = true
+render_priority = 20
+outline_render_priority = 19
+modulate = Color(1, 0.95, 0.82, 1)
+text = ""
+font_size = 40
+outline_size = 10
+line_spacing = 6.0
+
+[node name="Panel" type="MeshInstance3D" parent="Camera" groups=["message"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -5)
+mesh = SubResource("Sheet")
+material_override = SubResource("Glass")
+cast_shadow = 0
+
+[node name="Title" type="Label3D" parent="Camera" groups=["title", "message"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -5)
+no_depth_test = true
+render_priority = 20
+outline_render_priority = 19
+modulate = Color(1, 0.8, 0.3, 1)
+text = ""
+font_size = 104
+outline_size = 26
+line_spacing = 6.0
+
+[node name="Words" type="Label3D" parent="Camera" groups=["words", "message"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, -5)
+no_depth_test = true
+render_priority = 20
+outline_render_priority = 19
+modulate = Color(1, 1, 1, 1)
+text = ""
+font_size = 40
+outline_size = 10
+line_spacing = 6.0
+
+[node name="Rules" type="Node3D" parent="."]
+
+[node name="GameRecipe" type="Node" parent="Rules"]
+script = ExtResource("game_recipe_gd")
+
+[node name="Sounds" type="Node" parent="."]
+
+[node name="Start" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("start_wav")
+volume_db = -8.0
+
+[node name="Eat" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("eat_wav")
+volume_db = -8.0
+
+[node name="Dash" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("dash_wav")
+volume_db = -8.0
+
+[node name="Alarm" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("alarm_wav")
+volume_db = -8.0
+
+[node name="Caught" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("caught_wav")
+volume_db = -8.0
+
+[node name="Open" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("open_wav")
+volume_db = -8.0
+
+[node name="Win" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("win_wav")
+volume_db = -8.0
+
+[connection signal="noticed" from="Cat1/CatRecipe" to="Sounds/Alarm" method="play"]
+[connection signal="caught" from="Cat1/CatRecipe" to="Sounds/Caught" method="play"]
+[connection signal="noticed" from="Cat2/CatRecipe" to="Sounds/Alarm" method="play"]
+[connection signal="caught" from="Cat2/CatRecipe" to="Sounds/Caught" method="play"]
+[connection signal="eaten" from="Cheese1/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese2/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese3/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese4/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese5/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese6/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese7/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese8/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese9/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese10/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="eaten" from="Cheese11/CheeseRecipe" to="Sounds/Eat" method="play" unbinds=1]
+[connection signal="opened" from="Hole/HoleRecipe" to="Sounds/Open" method="play"]
+[connection signal="reached" from="Hole/HoleRecipe" to="Sounds/Win" method="play"]
+[connection signal="started" from="Rules/GameRecipe" to="Sounds/Start" method="play"]
+[connection signal="dashed" from="Mouse/MouseRecipe" to="Sounds/Dash" method="play"]

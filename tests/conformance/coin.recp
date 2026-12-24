@@ -1,0 +1,22 @@
+# Sends events to other scripts. ears.recp hears them.
+script Coin
+
+event scored(points: int, how: text, spots: list of vec2, finder: actor?)
+event silent()
+
+var count = 0
+
+on start
+    emit silent()
+
+on tick(dt)
+    count += 1
+    log("coin {count}")
+    emit scored(count, "tick", list(vec2(count, 1)), find("friend"))
+    log("after {count}")
+
+# Its own events too
+on Coin.scored(points)
+    if points = 2
+        emit scored(100, "again", list(), none)
+        count += 10

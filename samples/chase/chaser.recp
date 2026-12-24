@@ -1,0 +1,87 @@
+# An enemy that patrols, chases the player around walls, and attacks up close.
+script Chaser
+
+enum State = Patrol, Chase, Attack
+
+prop speed = 3.0 in 0 to 20
+prop see_range = 6.0  # metres
+prop attack_range = 1.2
+prop attack_wait = 1.0  # seconds between two attacks
+prop grid_size = vec2(10, 8)
+prop walls: list of vec2 = list(
+    vec2(5, 2),
+    vec2(5, 3),
+    vec2(5, 4),
+    vec2(5, 5),
+)
+prop patrol = list(vec2(2, 2), vec2(2, 6))
+
+event attacked(target: actor)
+
+var state = State.Patrol
+var target = none  # becomes an actor once the player is found
+var patrol_at = 1
+var cooldown = 0
+
+on start
+    target = find("player")
+
+on tick(dt)
+    cooldown = max(0, cooldown - dt)
+    if target = none
+        state = State.Patrol
+        walk_patrol(dt)
+        return
+
+    var gap = dist(self.pos to target.pos) / meters(1)
+    state = next_state(gap)
+    match state
+        State.Patrol
+            walk_patrol(dt)
+        State.Chase
+            step_to(cell_of(target.pos), dt)
+        State.Attack
+            if cooldown <= 0
+                emit attacked(target)
+                cooldown = attack_wait
+
+# Loses interest a little later than it notices, so it does not flicker at the edge.
+func next_state(gap: float) -> State
+    if gap <= attack_range
+        return State.Attack
+    var limit = see_range
+    if state != State.Patrol
+        limit *= 1.5
+    if gap <= limit
+        return State.Chase
+    return State.Patrol
+
+func walk_patrol(dt: float)
+    if patrol.is_empty
+        return
+    var goal = patrol(patrol_at)
+    if step_to(goal, dt)
+        patrol_at = patrol_at % patrol.count + 1
+
+# Walks one step along the shortest way over the grid. True once it is there.
+func step_to(goal: vec2, dt: float) -> bool
+    var here = cell_of(self.pos)
+    var next = goal
+    var path = grid_path(here to goal in grid_size around walls)
+    if not path.is_empty
+        next = path.first
+    elif here != goal
+        return false  # no way through
+
+    var point = place_of(next)
+    look_at(point)
+    move(move_to(self.pos to point by meters(speed) * dt) - self.pos)
+    return dist(self.pos to place_of(goal)) < meters(0.05)
+
+# Grid cells are one metre wide and start at (1, 1).
+func cell_of(pos: vec3) -> vec2
+    var spot = to_ground(pos) / meters(1)
+    return vec2(round(spot.x), round(spot.y))
+
+func place_of(cell: vec2) -> vec3
+    return from_ground(cell) * meters(1)

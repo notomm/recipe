@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/recipe-release.v1.schema.json",
+  "$comment": "EXAMPLE: nothing has been released yet. The release script fills in the date and the checksums. The suite's suite-manifest.json copies \"release\" into its Recipe entry.",
+  "format": "recipe-release",
+  "version": 1,
+  "release": {
+    "id": "recipe",
+    "name": "Recipe",
+    "description": "A scripting language for games, as text and as nodes",
+    "repository": "notomm/recipe",
+    "accent": "#bf5670",
+    "file_types": [".recp"],
+    "version": "0.6.0",
+    "published": null,
+    "min_suite_version": "1.0.0-beta.5",
+    "engines": {
+      "godot": { "min": "4.4", "tested": ["4.7"] },
+      "unreal": { "min": "5.4", "tested": ["5.9"] }
+    },
+    "assets": {
+      "cli-windows-x64": { "file": "recipe-cli-0.6.0-windows-x64.zip", "sha256": null },
+      "cli-macos-arm64": { "file": "recipe-cli-0.6.0-macos-arm64.zip", "sha256": null },
+      "cli-linux-x64": { "file": "recipe-cli-0.6.0-linux-x64.zip", "sha256": null },
+      "vscode": { "file": "recipe-vscode-0.6.0.vsix", "sha256": null },
+      "godot-addon": { "file": "recipe-godot-addon-0.6.0.zip", "sha256": null },
+      "unreal-plugin-ue5.4": { "file": "recipe-unreal-plugin-0.6.0-ue5.4.zip", "sha256": null }
+    },
+    "checksums": "SHA256SUMS.txt"
+  }
+}

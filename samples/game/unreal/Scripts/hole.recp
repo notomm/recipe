@@ -1,0 +1,21 @@
+# The mouse hole. Its door is gone once all the cheese is eaten, and then the mouse can go home.
+script Hole
+
+event opened()
+event reached()
+
+var is_open = false
+
+on start
+    set_text(self to "")
+
+on Game.all_eaten
+    is_open = true
+    set_text(self to "HOME")
+    for door in find_all("door")
+        destroy(door)
+    emit opened()
+
+on overlap(other)
+    if is_open and other.has_tag("player")
+        emit reached()

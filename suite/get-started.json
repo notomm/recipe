@@ -1,0 +1,41 @@
+{
+  "$schema": "../schema/get-started.v1.schema.json",
+  "$comment": "The data behind the Manager's \"Get started with Recipe\" page. Texts are per language; a missing language falls back to English.",
+  "format": "recipe-get-started",
+  "version": 1,
+  "title": { "en": "Get started with Recipe" },
+  "intro": { "en": "Pick where you want to use Recipe. You can add the others later." },
+  "guide": "docs/manual/en.html#install",
+  "targets": [
+    {
+      "id": "vscode",
+      "title": { "en": "Visual Studio Code" },
+      "description": { "en": "Write scripts as text and see them as nodes, side by side." },
+      "install": { "kind": "open-link", "url": "vscode:extension/notomm.recipe", "button": { "en": "Install in VS Code" } },
+      "links": [],
+      "guide": "docs/manual/en.html#install-vscode"
+    },
+    {
+      "id": "godot",
+      "title": { "en": "Godot 4" },
+      "description": { "en": "Recipe scripts in your Godot project, turned into GDScript when you save." },
+      "install": {
+        "kind": "unpack-asset", "asset": "godot-addon", "choose": "godot-project", "marker": "project.godot", "creates": "addons/recipe",
+        "button": { "en": "Add to a project…" }
+      },
+      "links": [{ "title": { "en": "Godot Asset Library" }, "url": null }],
+      "guide": "docs/manual/en.html#install-godot"
+    },
+    {
+      "id": "unreal",
+      "title": { "en": "Unreal Engine 5" },
+      "description": { "en": "Recipe scripts built to C++ components from inside the editor." },
+      "install": {
+        "kind": "unpack-asset", "asset": "unreal-plugin-ue{engine}", "choose": "unreal-engine", "marker": "Engine/Build/Build.version", "into": "Engine/Plugins/Marketplace", "creates": "Recipe",
+        "button": { "en": "Add to an engine version…" }
+      },
+      "links": [{ "title": { "en": "Fab" }, "url": null }],
+      "guide": "docs/manual/en.html#install-unreal"
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "name": "recipe",
+  "publisher": "notomm",
+  "displayName": "Recipe",
+  "description": "A scripting language for games, as text and as nodes. Builds to Godot (GDScript, C#) and Unreal (C++).",
+  "version": "0.6.0",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/notomm/recipe.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization",
+    "Formatters"
+  ],
+  "keywords": [
+    "game",
+    "godot",
+    "unreal",
+    "visual scripting",
+    "nodes"
+  ],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#300a15",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "workspaceContains:**/*.recp"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Building writes files, so it needs a trusted folder."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "recipe",
+        "aliases": [
+          "Recipe"
+        ],
+        "extensions": [
+          ".recp"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./media/file.svg",
+          "dark": "./media/file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "recipe",
+        "scopeName": "source.recipe",
+        "path": "./syntaxes/recipe.tmLanguage.json"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "recipe",
+        "scopes": {
+          "comment": [
+            "comment.line.recipe"
+          ],
+          "string": [
+            "string.quoted.recipe"
+          ],
+          "number": [
+            "constant.numeric.recipe"
+          ],
+          "function": [
+            "entity.name.function.recipe"
+          ],
+          "type": [
+            "entity.name.type.recipe"
+          ],
+          "property": [
+            "variable.other.property.recipe"
+          ],
+          "keyword": [
+            "keyword.control.recipe"
+          ]
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "explorer.fileNesting.patterns": { "*.recp": "${capture}.recp.ir.json" },
+      "[recipe]": {
+        "editor.formatOnSave": true,
+        "editor.formatOnType": true,
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.semanticHighlighting.enabled": true,
+        "editor.wordBasedSuggestions": "off",
+        "editor.acceptSuggestionOnEnter": "off",
+        "editor.acceptSuggestionOnCommitCharacter": false,
+        "editor.quickSuggestions": { "other": "on", "comments": "off", "strings": "off" }
+      }
+    },
+    "commands": [
+      {
+        "command": "recipe.showNodes",
+        "title": "Show as Nodes",
+        "category": "Recipe",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "recipe.buildGodot",
+        "title": "Build for Godot (GDScript)",
+        "category": "Recipe"
+      },
+      {
+        "command": "recipe.buildCSharp",
+        "title": "Build for Godot (C#)",
+        "category": "Recipe"
+      },
+      {
+        "command": "recipe.buildUnreal",
+        "title": "Build for Unreal (C++)",
+        "category": "Recipe"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "recipe.showNodes",
+          "when": "editorLangId == recipe",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "recipe.showNodes",
+          "when": "editorLangId == recipe"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "recipe.showNodes",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
+        "when": "editorLangId == recipe"
+      }
+    ],
+    "configuration": {
+      "title": "Recipe",
+      "properties": {
+        "recipe.buildOnSave": {
+          "type": "string",
+          "enum": [
+            "off",
+            "godot",
+            "csharp",
+            "unreal"
+          ],
+          "enumDescriptions": [
+            "Only with the build commands",
+            "GDScript for Godot 4",
+            "C# for Godot 4 .NET",
+            "C++ for Unreal Engine 5"
+          ],
+          "default": "off",
+          "description": "Build the project every time a script is saved."
+        },
+        "recipe.output": {
+          "type": "string",
+          "default": "",
+          "description": "Where the built code goes, from the project folder. Empty: recipe in a Godot project, Source/<Module>/Recipe in an Unreal project."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@kitchen-suite/recipe-lsp": "0.6.0",
+    "@kitchen-suite/recipe-node-view": "0.6.0",
+    "@types/vscode": "^1.91.0",
+    "vscode-languageclient": "^12.0.0"
+  }
+}

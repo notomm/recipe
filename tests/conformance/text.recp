@@ -1,0 +1,182 @@
+# Text, lists, arrays and dictionaries.
+script Bags
+
+enum Kind = Tool, Food
+event packed(items: list of text, first: text, many: bool)
+event mixed(kind: Kind, weight: float, spot: vec2)
+
+const PRICES = dictionary("apple": 2, "sword": 50)
+const GRID = list(list(1, 2), list(3, 4))
+
+prop tags = list("x", "y")
+prop limits = dictionary("a": 1.5)
+
+var kept: list of int
+var names: list of text
+var counts: dictionary(text: int)
+var spots: dictionary(text: vec2)
+var nested: dictionary(text: list of int)
+var by_kind: dictionary(Kind: float)
+var maybes: list of int?
+
+on start
+    texts()
+    lists()
+    arrays()
+    dictionaries()
+    values()
+    emit packed(list("Rope", "rope"), "Rope", true)
+    emit mixed(Kind.Food, 0.25, vec2(1, 2))
+
+func texts()
+    var n = 3
+    log("a{n}b{n + 1}")
+    log("x" + "y")
+    log("Hi".upper + "Hi".lowercase)
+    log("Hello".has("ell"))
+    log("Hello".has("ELL"))
+    log("\{n\} \"q\" \\ tab\tend")
+    log("{vec2(1, 2.5)} {true} {none = n} {list(1, 2)} {vec3(1, 2, -0.5)}")
+    log("日本🍳".length)
+    log("日本🍳 ñ")
+    log("".is_empty)
+    log("a" = "A")
+    log("a" != "A")
+    log("hp: " + 5 + ", at " + vec2(1, 2))
+    log(1.5 + " kg")
+    var word = "ab"
+    word += "c"
+    word += 1
+    log(word)
+    log("100% ready, %s %d")
+    log("??/ trigraph")
+
+func lists()
+    var a = list(10, 20, 30)
+    var zero = 0
+    log(a(1))
+    log(a(a.count))
+    log(a.first + a.last)
+    log(a.find(20))
+    log(a.find(99) = none)
+    log(a.find(99) else -1)
+    a.insert(5 at 1)
+    a.insert(6 at 5)
+    a.insert(7 at 9)
+    a.remove_at(2)
+    a.remove_at(12)
+    a(3) = 9
+    a(3) += 1
+    a(99) = 4
+    log(a)
+    log(a(zero))
+    for i, v in a
+        log("{i}:{v}")
+    a.sort()
+    log(a)
+    a.reverse()
+    log(a)
+    a.remove(5)
+    a.remove(1000)
+    log(a.has(5))
+    for v in a
+        a.add(v)
+        a.remove(20)
+    log(a)
+    log(list("a", "b").join("-"))
+    names.add("b")
+    names.add("B")
+    names.add("a")
+    names.sort()
+    log(names)
+    log(names.find("b"))
+    names.remove("b")
+    log(names)
+    log(names.first)
+    names.clear()
+    log(names.is_empty)
+    log(names.last = "")
+    maybes.add(none)
+    maybes.add(4)
+    log(maybes)
+    log(maybes(2) else 0)
+    log(maybes.has(none))
+    log(GRID(2)(1))
+    log(kept.how_many)
+    log(tags)
+
+func arrays()
+    var a = [10, 20, 30]
+    log(a[0])
+    log(a[a.count - 1])
+    log(a.find(20))
+    a.insert(5 at 0)
+    a.remove_at(1)
+    a[2] = 9
+    for v at i in a
+        log("{i}:{v}")
+    var l = list(1)
+    l = a
+    log(l(1))
+    log(l.find(20))
+    log(a[9])
+    a.shuffle()
+    a.sort()
+    log(a)
+    log(a.has(a.pick_random()))
+
+func dictionaries()
+    counts("one") += 1
+    counts("one") += 1
+    counts("two") = 5
+    log(counts)
+    log(counts("one") else 0)
+    log(counts("zz") else 7)
+    log(counts("zz") = none)
+    log(counts("two") = 5)
+    log(counts.how_many)
+    log(counts.keys)
+    log(counts.values)
+    for amount at item in counts
+        log("{item}={amount}")
+        counts.remove(item)
+    log(counts.has("one"))
+    log(counts.is_empty)
+    spots("home") = vec2(2, 3)
+    log(spots)
+    nested("a") = list(1, 2)
+    nested("b") = list(9)
+    log(nested)
+    nested.clear()
+    log(nested.count)
+    by_kind(Kind.Food) = 1.5
+    for kind, heavy in by_kind
+        log("{kind} {heavy}")
+    log(PRICES("sword") else 0)
+    log(limits("a") else 0)
+
+func give() -> list of int
+    return kept
+
+func change(l: list of int) -> int
+    kept.add(1)
+    var mine = l
+    mine.add(5)
+    return mine.count + l.count
+
+func values()
+    var a = list(list(1))
+    var b = a
+    b(1).add(2)
+    log(a)
+    log(b)
+    var c = give()
+    c.add(1)
+    log(give())
+    log(change(kept))
+    log(kept)
+    kept = list(1, 2, 3)
+    for v in kept
+        change(kept)
+        log(v)
+    log(kept.count)

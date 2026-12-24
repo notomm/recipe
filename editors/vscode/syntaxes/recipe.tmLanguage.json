@@ -1,0 +1,35 @@
+{
+  "$comment": "The first colours, before the language server is ready. After that, the server's own colours are laid over these.",
+  "name": "Recipe",
+  "scopeName": "source.recipe",
+  "patterns": [{ "include": "#line" }],
+  "repository": {
+    "line": { "patterns": [{ "include": "#comment" }, { "include": "#text" }, { "include": "#declare" }, { "include": "#words" }] },
+    "comment": { "name": "comment.line.number-sign.recipe", "match": "#.*$" },
+    "text": {
+      "name": "string.quoted.double.recipe", "begin": "\"", "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.recipe", "match": "\\\\." },
+        { "name": "meta.embedded.recipe", "begin": "\\{", "end": "\\}|(?=$)", "contentName": "source.recipe", "patterns": [{ "include": "#text" }, { "include": "#words" }] }
+      ]
+    },
+    "declare": {
+      "patterns": [
+        { "match": "^\\s*(on)\\s+([A-Za-z_]\\w*)(?:(\\.)([A-Za-z_]\\w*))", "captures": { "1": { "name": "keyword.control.recipe" }, "2": { "name": "entity.name.type.recipe" }, "4": { "name": "entity.name.function.recipe" } } },
+        { "match": "^\\s*(func|fn|recp|on|event)\\s+([A-Za-z_]\\w*)", "captures": { "1": { "name": "keyword.control.recipe" }, "2": { "name": "entity.name.function.recipe" } } },
+        { "match": "^\\s*(script|enum)\\s+([A-Za-z_]\\w*)", "captures": { "1": { "name": "keyword.control.recipe" }, "2": { "name": "entity.name.type.recipe" } } },
+        { "match": "^\\s*(var|const|prop)\\s+(?=[A-Za-z_])", "captures": { "1": { "name": "keyword.control.recipe" } } }
+      ]
+    },
+    "words": {
+      "patterns": [
+        { "name": "keyword.control.recipe", "match": "\\b(?:if|elif|else|match|case|for|in|repeat|while|stop|break|skip|continue|return|leave|emit|and|or|not)\\b" },
+        { "name": "constant.language.recipe", "match": "\\b(?:true|false|none|null|self|PI|UP|RIGHT|FORWARD)\\b" },
+        { "name": "constant.numeric.recipe", "match": "\\b\\d[\\d_]*(?:\\.\\d+)?%?" },
+        { "name": "entity.name.function.recipe", "match": "\\b[A-Za-z_]\\w*(?=\\()" },
+        { "name": "entity.name.type.recipe", "match": "(?<=:|->|of|\\()\\s*(?:float|decimal|int|whole|bool|text|vec2|vec3|actor|list|array|dictionary|table)\\b" },
+        { "name": "keyword.operator.recipe", "match": "->|[-+*/%=<>!]=?" }
+      ]
+    }
+  }
+}

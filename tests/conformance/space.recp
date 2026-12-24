@@ -1,0 +1,136 @@
+# Vectors, places and the world.
+script Space
+
+event met(who: actor, maybe: actor?)
+event seen(all: list of actor)
+
+prop goal: actor?
+var foe: actor?
+var friends: list of actor
+var where_was = self.pos
+var clock = 0.0
+var ticks = 0
+
+on start
+    vectors()
+    axes()
+    paths()
+    actors()
+
+on tick(dt)
+    clock += dt
+    ticks += 1
+    if ticks = 1
+        log(dt)
+        log(time())
+    foe = find("foe")
+    if foe = none
+        log("no foe")
+        return
+    log("{distance_to(foe)} {is_near(foe within 5)} {is_facing(foe)}")
+    if ticks <= 4
+        go_toward(foe at speed 2)
+    elif ticks <= 6
+        look_at(foe)
+        go_away_from(foe at 3)
+    elif ticks <= 8
+        walk_with_keys("left", "right", "back", "forward" at 5)
+        log(stick("left", "right", "back", "forward"))
+        log(axis("left", "right"))
+        log(held("forward"))
+    else
+        log(go_to(foe at speed 6))
+    log(self.pos)
+
+on press "jump"
+    log("jump")
+
+on release "jump"
+    log("down")
+
+on overlap(other)
+    log("hit " + other.name)
+    emit met(other, none)
+    emit met(self, foe)
+
+on overlap_end(other)
+    log("bye " + other.name)
+
+on end
+    log("end {ticks}")
+
+func vectors()
+    var v = vec3(3, 4, 0)
+    log(v.length)
+    log(v.direction)
+    v.x = 0
+    v.z -= 1.5
+    log(v)
+    log(2 * v - vec3(0, 1, 0))
+    log(-v / 2)
+    log(v = vec3(0, 4, -1.5))
+    log(v != vec3(0, 4, -1.5))
+    var zero = 0
+    log(v / zero)
+    log(vec2(0, 0).direction)
+    log(dist(vec2(0, 0) to vec2(3, 4)))
+    log(dist(v, vec3(0, 0, 0)))
+    log(dot(vec2(1, 2), vec2(3, 4)))
+    log(cross(vec3(1, 0, 0), vec3(0, 1, 0)))
+    log(move_to(vec2(0, 0), vec2(10, 0), 3))
+    log(lerp(vec3(0, 0, 0) to vec3(2, 4, 6) at 50%))
+    log(smooth_to(vec2(0, 0) to vec2(1, 1) at 2, 0.5))
+    log(angle_between(UP, RIGHT))
+    log(same_way(RIGHT, RIGHT + UP))
+    log(opposite_way(UP, -UP))
+    v += UP
+    v *= 2
+    log(v)
+    var l = list(vec2(1, 1))
+    l(1).y = 9
+    l(4).y = 9
+    log(l)
+
+func axes()
+    log(from_ground(vec2(2, 3)))
+    log(to_ground(from_ground(vec2(2, 3))))
+    log(flat(vec3(1, 1, 1)) + UP)
+    log(UP + RIGHT * 2 + FORWARD * 3)
+
+func paths()
+    var walls = list(vec2(2, 1), vec2(2, 2))
+    log(grid_path(vec2(1, 1), vec2(3, 1), vec2(3, 3), walls))
+    log(grid_path(vec2(1, 1), vec2(3, 1), vec2(3, 2), walls).is_empty)
+    log(grid_path(vec2(1, 1), vec2(2, 1), vec2(3, 3), walls).is_empty)
+
+func actors()
+    log(goal = none)
+    log(goal else self)
+    log(self.name)
+    log(self.forward)
+    var way = nav_path(vec3(0, 0, 0) to vec3(1, 2, 3)) # depends on the level
+    log(way.count >= 0)
+    var a = self.pos
+    a.x = 500
+    log(self.pos = a)
+    self.pos.x += 2
+    self.pos = self.pos + UP
+    log(self.pos)
+    log(self.pos - where_was)
+    friends = find_all("friend")
+    log(friends)
+    emit seen(friends)
+    for friend in friends
+        log("{friend.name} {friend.has_tag("friend")} {friend.has_tag("foe")}")
+    log(friends.has(self))
+    if friends.count > 0
+        var first = friends.first
+        if first != none
+            destroy(first)
+            log(first = none)
+            log(first.pos)
+            log(first)
+            first.pos = vec3(1, 1, 1)
+    log(find_all("friend").count)
+    log(find("nobody") = none)
+    log(find("nobody"))

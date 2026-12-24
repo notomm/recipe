@@ -1,0 +1,12 @@
+{
+  "name": "@kitchen-suite/recipe-core",
+  "version": "0.6.0",
+  "description": "Recipe language core: parser, checker, formatter, IR codec and builder API. Runs in browsers, Electron and Node.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "sideEffects": false
+}

@@ -1,0 +1,24 @@
+# A piece of cheese: turns, bobs up and down, and is gone when the mouse touches it.
+script Cheese
+
+prop points = 1 in 1 to 10
+prop turn_speed = 90.0  # degrees per second
+
+event eaten(points: int)
+
+var middle = vec3(0, 0, 0)
+var phase = 0.0
+
+on start
+    middle = self.pos
+    phase = rand(0 to 360)
+
+on tick(dt)
+    phase += turn_speed * dt
+    self.pos = middle + UP * sin(phase * 2) * meters(0.08)
+    look_at(self.pos + from_ground(vec2(sin(phase), cos(phase))))
+
+on overlap(other)
+    if other.has_tag("player")
+        emit eaten(points)
+        destroy(self)

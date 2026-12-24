@@ -1,0 +1,13 @@
+{
+  "name": "@kitchen-suite/recipe-interpreter",
+  "version": "0.6.0",
+  "description": "Reference interpreter for Recipe. Used by the tests as the meaning every target must match.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "sideEffects": false,
+  "dependencies": { "@kitchen-suite/recipe-core": "0.6.0" }
+}

@@ -1,0 +1,4 @@
+after 1 s of walking: (3.923, 0, -3.923)
+after letting go: (4.243, 0, -4.243)
+after a jump: (4.243, 0, -4.243)
+emit landed(7.767)

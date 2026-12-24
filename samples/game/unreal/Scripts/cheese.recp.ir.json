@@ -1,0 +1,412 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "format": "recipe-ir",
+  "version": 1,
+  "script": {
+    "id": "nvs0g681zm",
+    "kind": "script",
+    "lead": [
+      "# A piece of cheese: turns, bobs up and down, and is gone when the mouse touches it."
+    ],
+    "name": "Cheese",
+    "body": [
+      {
+        "id": "nigcntl36l",
+        "kind": "prop",
+        "lead": [
+          ""
+        ],
+        "name": "points",
+        "value": {
+          "id": "nnh3zkxtn0",
+          "kind": "int",
+          "value": "1"
+        },
+        "min": {
+          "id": "nkj0hc3psh",
+          "kind": "int",
+          "value": "1"
+        },
+        "max": {
+          "id": "nzcsd2y741",
+          "kind": "int",
+          "value": "10"
+        }
+      },
+      {
+        "id": "n3rpp1eyfm",
+        "kind": "prop",
+        "trail": "# degrees per second",
+        "name": "turn_speed",
+        "value": {
+          "id": "nridfxsoza",
+          "kind": "float",
+          "value": "90.0"
+        }
+      },
+      {
+        "id": "nvdauxgu0o",
+        "kind": "event",
+        "lead": [
+          ""
+        ],
+        "name": "eaten",
+        "params": [
+          {
+            "id": "nj0pvevl0p",
+            "kind": "param",
+            "name": "points",
+            "type": {
+              "t": "int"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n3gyaj24id",
+        "kind": "var",
+        "lead": [
+          ""
+        ],
+        "name": "middle",
+        "value": {
+          "id": "nqnfv7cf8s",
+          "kind": "call",
+          "name": "vec3",
+          "args": [
+            {
+              "id": "ntimmg8fch",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "njnibmwgf0",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "nym9wc5tfy",
+              "kind": "int",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "nmbm4o7mkn",
+        "kind": "var",
+        "name": "phase",
+        "value": {
+          "id": "nc7mtat8w6",
+          "kind": "float",
+          "value": "0.0"
+        }
+      },
+      {
+        "id": "nwwdgjnmjg",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "start",
+        "args": [],
+        "body": [
+          {
+            "id": "nbar0n51uz",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nbxb2sdus4",
+              "kind": "ref",
+              "name": "middle"
+            },
+            "value": {
+              "id": "nqa5d67bzu",
+              "kind": "member",
+              "object": {
+                "id": "nn2wa2p56d",
+                "kind": "self"
+              },
+              "name": "pos"
+            }
+          },
+          {
+            "id": "nsiqbl3uh4",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "npph990hdo",
+              "kind": "ref",
+              "name": "phase"
+            },
+            "value": {
+              "id": "nx7316l3g3",
+              "kind": "call",
+              "name": "rand",
+              "words": "joined",
+              "args": [
+                {
+                  "id": "ng7i8u65rc",
+                  "kind": "int",
+                  "value": "0"
+                },
+                {
+                  "id": "n60gxiorx9",
+                  "kind": "int",
+                  "value": "360"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "n2e4nardzu",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "tick",
+        "args": [
+          "dt"
+        ],
+        "body": [
+          {
+            "id": "n6t22fs5fm",
+            "kind": "assign",
+            "op": "+=",
+            "target": {
+              "id": "n7vic69yux",
+              "kind": "ref",
+              "name": "phase"
+            },
+            "value": {
+              "id": "nktg8hmb7z",
+              "kind": "binary",
+              "op": "*",
+              "left": {
+                "id": "nn8pb1wv71",
+                "kind": "ref",
+                "name": "turn_speed"
+              },
+              "right": {
+                "id": "nuebqm0o39",
+                "kind": "ref",
+                "name": "dt"
+              }
+            }
+          },
+          {
+            "id": "nkqttpe0re",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nw3se5nknd",
+              "kind": "member",
+              "object": {
+                "id": "nqw3alxeqm",
+                "kind": "self"
+              },
+              "name": "pos"
+            },
+            "value": {
+              "id": "nypb10aady",
+              "kind": "binary",
+              "op": "+",
+              "left": {
+                "id": "nf5x8fgxoj",
+                "kind": "ref",
+                "name": "middle"
+              },
+              "right": {
+                "id": "nlf84a8pnz",
+                "kind": "binary",
+                "op": "*",
+                "left": {
+                  "id": "nl8al0dbed",
+                  "kind": "binary",
+                  "op": "*",
+                  "left": {
+                    "id": "n29qjf5n6w",
+                    "kind": "ref",
+                    "name": "UP"
+                  },
+                  "right": {
+                    "id": "n0kh3qdfqd",
+                    "kind": "call",
+                    "name": "sin",
+                    "args": [
+                      {
+                        "id": "n7u3ugpwo2",
+                        "kind": "binary",
+                        "op": "*",
+                        "left": {
+                          "id": "n5t5rjhxk3",
+                          "kind": "ref",
+                          "name": "phase"
+                        },
+                        "right": {
+                          "id": "nho1mfrfl0",
+                          "kind": "int",
+                          "value": "2"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "right": {
+                  "id": "nnqou4kphs",
+                  "kind": "call",
+                  "name": "meters",
+                  "args": [
+                    {
+                      "id": "nsxjl2a5lj",
+                      "kind": "float",
+                      "value": "0.08"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "nrua9xmxhh",
+            "kind": "do",
+            "call": {
+              "id": "n5rb4dlc5q",
+              "kind": "call",
+              "name": "look_at",
+              "args": [
+                {
+                  "id": "nn9h0m6xu1",
+                  "kind": "binary",
+                  "op": "+",
+                  "left": {
+                    "id": "n8id97p6m6",
+                    "kind": "member",
+                    "object": {
+                      "id": "nfi38l7jz1",
+                      "kind": "self"
+                    },
+                    "name": "pos"
+                  },
+                  "right": {
+                    "id": "n7v3fv19kj",
+                    "kind": "call",
+                    "name": "from_ground",
+                    "args": [
+                      {
+                        "id": "n0u8a0ojlm",
+                        "kind": "call",
+                        "name": "vec2",
+                        "args": [
+                          {
+                            "id": "n5nui9zp8q",
+                            "kind": "call",
+                            "name": "sin",
+                            "args": [
+                              {
+                                "id": "n0yb06edwz",
+                                "kind": "ref",
+                                "name": "phase"
+                              }
+                            ]
+                          },
+                          {
+                            "id": "nr5era84bl",
+                            "kind": "call",
+                            "name": "cos",
+                            "args": [
+                              {
+                                "id": "n1nvjfq033",
+                                "kind": "ref",
+                                "name": "phase"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "na34q9ye2d",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "overlap",
+        "args": [
+          "other"
+        ],
+        "body": [
+          {
+            "id": "nio13nkvn4",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nk39uo81ww",
+                "kind": "branch",
+                "cond": {
+                  "id": "nbn5y55eoo",
+                  "kind": "method",
+                  "object": {
+                    "id": "nlibk0hyc6",
+                    "kind": "ref",
+                    "name": "other"
+                  },
+                  "name": "has_tag",
+                  "args": [
+                    {
+                      "id": "nnrfqqm77t",
+                      "kind": "text",
+                      "value": "player"
+                    }
+                  ]
+                },
+                "body": [
+                  {
+                    "id": "n0o8k0vq0n",
+                    "kind": "emit",
+                    "event": "eaten",
+                    "args": [
+                      {
+                        "id": "n4v9nrxk40",
+                        "kind": "ref",
+                        "name": "points"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "njmi7qjn0y",
+                    "kind": "do",
+                    "call": {
+                      "id": "nxxvig0zvi",
+                      "kind": "call",
+                      "name": "destroy",
+                      "args": [
+                        {
+                          "id": "n4zt78olh7",
+                          "kind": "self"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {},
+    "frames": []
+  }
+}

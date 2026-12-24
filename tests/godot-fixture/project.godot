@@ -1,0 +1,12 @@
+; The smallest project that runs the scripts Recipe writes. The tests copy it to a temporary folder.
+config_version=5
+
+[application]
+
+config/name="Recipe fixture"
+run/main_scene="res://play.tscn"
+config/features=PackedStringArray("4.4")
+
+[dotnet]
+
+project/assembly_name="RecipeFixture"

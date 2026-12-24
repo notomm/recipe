@@ -1,0 +1,109 @@
+# A cat: prowls around the kitchen, and hunts the mouse when it sees it. Finds its way around the furniture on a grid.
+script Cat
+
+enum Mood = Asleep, Prowl, Hunt, Rest
+
+prop walk_speed = 1.8 in 0 to 20  # metres per second
+prop hunt_speed = 3.2 in 0 to 20
+prop hungrier = 0.08  # this much faster with every piece of cheese that is gone
+prop see_range = 4.5  # metres
+prop catch_range = 0.75
+prop rest_time = 1.5  # seconds, after it lost or caught the mouse
+prop grid = vec2(17, 11)  # the kitchen in cells of one metre
+
+event noticed()
+event caught()
+
+var mood = Mood.Asleep
+var home = vec3(0, 0, 0)
+var walls: list of vec2 = list()
+var mouse = none
+var next = vec2(1, 1)  # the cell it is walking to
+var goal = vec2(1, 1)  # where it prowls to
+var rest_left = 0.0
+
+on start
+    home = self.pos
+    mouse = find("player")
+    for block in find_all("wall")
+        walls.add(cell_of(block.pos))
+    go_home()
+
+on Game.started
+    mood = Mood.Prowl
+
+on Game.ended
+    mood = Mood.Asleep
+
+on Cheese.eaten
+    walk_speed += hungrier
+    hunt_speed += hungrier
+
+# Any of the cats caught the mouse. All of them go back, so that it can leave its hole.
+on Cat.caught
+    go_home()
+    rest()
+
+on tick(dt)
+    if mouse = none
+        return
+    match mood
+        Mood.Asleep
+            return
+        Mood.Rest
+            rest_left -= dt
+            if rest_left <= 0
+                mood = Mood.Prowl
+        Mood.Prowl
+            if next = goal
+                goal = somewhere()
+            step_to(goal, walk_speed * dt)
+            if is_near(mouse within see_range)
+                mood = Mood.Hunt
+                set_text(self to "!")
+                emit noticed()
+        Mood.Hunt
+            step_to(cell_of(mouse.pos), hunt_speed * dt)
+            # Loses it a little later than it notices it, so it does not flicker at the edge.
+            if distance_to(mouse) > see_range * 1.5
+                rest()
+    if mood != Mood.Rest and is_near(mouse within catch_range)
+        emit caught()
+
+func rest()
+    mood = Mood.Rest
+    rest_left = rest_time
+    set_text(self to "")
+
+func go_home()
+    self.pos = home
+    next = cell_of(home)
+    goal = next
+
+# Any free cell.
+func somewhere() -> vec2
+    var cell = goal
+    repeat 20 times
+        cell = vec2(rand_int(2 to round(grid.x) - 1), rand_int(2 to round(grid.y) - 1))
+        if not walls.has(cell)
+            return cell
+    return goal
+
+# Walks this many metres along the shortest way. A new cell is only chosen in the middle of the last one, so it never cuts a
+# corner.
+func step_to(target: vec2, length: float)
+    if dist(flat(self.pos) to place_of(next)) < meters(0.02)
+        var path = grid_path(next to target in grid around walls)
+        if path.is_empty
+            return
+        next = path.first
+    var way = place_of(next) - flat(self.pos)
+    look_at(self.pos + way)
+    self.pos += move_to(vec3(0, 0, 0) to way by meters(length))
+
+func cell_of(place: vec3) -> vec2
+    var spot = to_ground(place) / meters(1)
+    return vec2(round(spot.x), round(spot.y))
+
+func place_of(cell: vec2) -> vec3
+    return from_ground(cell) * meters(1)

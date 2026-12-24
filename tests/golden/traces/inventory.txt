@@ -1,0 +1,10 @@
+Carrying 4.8 of 10
+emit changed(apple, 5)
+emit changed(sword, 1)
+emit refused(sword)
+emit changed(apple, 4)
+emit changed(sword, 0)
+emit changed(potion, 2)
+emit refused(rock)
+1. apple x4 (Common), 2. potion x2 (Rare)
+1.8

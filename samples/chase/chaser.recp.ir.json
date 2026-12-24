@@ -1,0 +1,1497 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "format": "recipe-ir",
+  "version": 1,
+  "script": {
+    "id": "nrwpon0jy8",
+    "kind": "script",
+    "lead": [
+      "# An enemy that patrols, chases the player around walls, and attacks up close."
+    ],
+    "name": "Chaser",
+    "body": [
+      {
+        "id": "nqu2o9jeob",
+        "kind": "enum",
+        "lead": [
+          ""
+        ],
+        "name": "State",
+        "items": [
+          "Patrol",
+          "Chase",
+          "Attack"
+        ]
+      },
+      {
+        "id": "n2rrx5pl8n",
+        "kind": "prop",
+        "lead": [
+          ""
+        ],
+        "name": "speed",
+        "value": {
+          "id": "ngz90xc1vd",
+          "kind": "float",
+          "value": "3.0"
+        },
+        "min": {
+          "id": "nd3cd1b63d",
+          "kind": "int",
+          "value": "0"
+        },
+        "max": {
+          "id": "nuinvffpoo",
+          "kind": "int",
+          "value": "20"
+        }
+      },
+      {
+        "id": "ns801m3e23",
+        "kind": "prop",
+        "trail": "# metres",
+        "name": "see_range",
+        "value": {
+          "id": "nacgtzc5g9",
+          "kind": "float",
+          "value": "6.0"
+        }
+      },
+      {
+        "id": "nhebybpaaw",
+        "kind": "prop",
+        "name": "attack_range",
+        "value": {
+          "id": "nlwyip2xzk",
+          "kind": "float",
+          "value": "1.2"
+        }
+      },
+      {
+        "id": "n84dxtu13c",
+        "kind": "prop",
+        "trail": "# seconds between two attacks",
+        "name": "attack_wait",
+        "value": {
+          "id": "nv943wgjul",
+          "kind": "float",
+          "value": "1.0"
+        }
+      },
+      {
+        "id": "noou8gh9ih",
+        "kind": "prop",
+        "name": "grid_size",
+        "value": {
+          "id": "nk5c8p2yl1",
+          "kind": "call",
+          "name": "vec2",
+          "args": [
+            {
+              "id": "ny18bwfvcz",
+              "kind": "int",
+              "value": "10"
+            },
+            {
+              "id": "nnnu33qp5x",
+              "kind": "int",
+              "value": "8"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ntnrc5w0ci",
+        "kind": "prop",
+        "name": "walls",
+        "type": {
+          "t": "list",
+          "item": {
+            "t": "vec2"
+          }
+        },
+        "value": {
+          "id": "nabcjcfp1p",
+          "kind": "list",
+          "multiline": true,
+          "items": [
+            {
+              "id": "ntd2qel0g7",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "njmvbtmcue",
+                  "kind": "int",
+                  "value": "5"
+                },
+                {
+                  "id": "nipp08wtzs",
+                  "kind": "int",
+                  "value": "2"
+                }
+              ]
+            },
+            {
+              "id": "nsh940ywuk",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "nyyksn17zi",
+                  "kind": "int",
+                  "value": "5"
+                },
+                {
+                  "id": "nqz1avoiwo",
+                  "kind": "int",
+                  "value": "3"
+                }
+              ]
+            },
+            {
+              "id": "nzps5xeh0s",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "nmb7xe9ruw",
+                  "kind": "int",
+                  "value": "5"
+                },
+                {
+                  "id": "nz976cyinj",
+                  "kind": "int",
+                  "value": "4"
+                }
+              ]
+            },
+            {
+              "id": "n79e0u9878",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "noiwo2bv0r",
+                  "kind": "int",
+                  "value": "5"
+                },
+                {
+                  "id": "n0bncreys0",
+                  "kind": "int",
+                  "value": "5"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "nl81g0dmpu",
+        "kind": "prop",
+        "name": "patrol",
+        "value": {
+          "id": "n3r6rnwy8s",
+          "kind": "list",
+          "items": [
+            {
+              "id": "no9zdm1lld",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "npi9tffmr1",
+                  "kind": "int",
+                  "value": "2"
+                },
+                {
+                  "id": "npmb38i5k3",
+                  "kind": "int",
+                  "value": "2"
+                }
+              ]
+            },
+            {
+              "id": "ncl2fska2d",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "nv0m0hpaqj",
+                  "kind": "int",
+                  "value": "2"
+                },
+                {
+                  "id": "nuav3jv18m",
+                  "kind": "int",
+                  "value": "6"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "neeur4c2no",
+        "kind": "event",
+        "lead": [
+          ""
+        ],
+        "name": "attacked",
+        "params": [
+          {
+            "id": "ne41qcjbx8",
+            "kind": "param",
+            "name": "target",
+            "type": {
+              "t": "actor"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ndqj8bv8y8",
+        "kind": "var",
+        "lead": [
+          ""
+        ],
+        "name": "state",
+        "value": {
+          "id": "nt3cgvth7j",
+          "kind": "member",
+          "object": {
+            "id": "ntt15y8esv",
+            "kind": "ref",
+            "name": "State"
+          },
+          "name": "Patrol"
+        }
+      },
+      {
+        "id": "n0eo5ltf90",
+        "kind": "var",
+        "trail": "# becomes an actor once the player is found",
+        "name": "target",
+        "value": {
+          "id": "nok6lll3jx",
+          "kind": "none"
+        }
+      },
+      {
+        "id": "npmi9ozcvu",
+        "kind": "var",
+        "name": "patrol_at",
+        "value": {
+          "id": "nbsxtgblcm",
+          "kind": "int",
+          "value": "1"
+        }
+      },
+      {
+        "id": "ny6rlryfmy",
+        "kind": "var",
+        "name": "cooldown",
+        "value": {
+          "id": "n295ofdomg",
+          "kind": "int",
+          "value": "0"
+        }
+      },
+      {
+        "id": "nauj8lcpuj",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "start",
+        "args": [],
+        "body": [
+          {
+            "id": "no2nnzukpa",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nd6epgp2xm",
+              "kind": "ref",
+              "name": "target"
+            },
+            "value": {
+              "id": "n9eo9liktk",
+              "kind": "call",
+              "name": "find",
+              "args": [
+                {
+                  "id": "nvzqstkcqh",
+                  "kind": "text",
+                  "value": "player"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "niia1cjakq",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "tick",
+        "args": [
+          "dt"
+        ],
+        "body": [
+          {
+            "id": "nxn1vwxgme",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nzrakdxyi2",
+              "kind": "ref",
+              "name": "cooldown"
+            },
+            "value": {
+              "id": "nhoxa6rg5d",
+              "kind": "call",
+              "name": "max",
+              "args": [
+                {
+                  "id": "n5r3etz2vu",
+                  "kind": "int",
+                  "value": "0"
+                },
+                {
+                  "id": "n4hmy7dv6i",
+                  "kind": "binary",
+                  "op": "-",
+                  "left": {
+                    "id": "ndj96h1wkh",
+                    "kind": "ref",
+                    "name": "cooldown"
+                  },
+                  "right": {
+                    "id": "n99phxcufk",
+                    "kind": "ref",
+                    "name": "dt"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "nqlovxn6lz",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nka3sui926",
+                "kind": "branch",
+                "cond": {
+                  "id": "n9aqd8jf4e",
+                  "kind": "binary",
+                  "op": "==",
+                  "left": {
+                    "id": "n7yv4pukhh",
+                    "kind": "ref",
+                    "name": "target"
+                  },
+                  "right": {
+                    "id": "n1f7s0mriv",
+                    "kind": "none"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "np25y0fd8m",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "np4ip28z2b",
+                      "kind": "ref",
+                      "name": "state"
+                    },
+                    "value": {
+                      "id": "n7kn9zz892",
+                      "kind": "member",
+                      "object": {
+                        "id": "ny8wxevsnd",
+                        "kind": "ref",
+                        "name": "State"
+                      },
+                      "name": "Patrol"
+                    }
+                  },
+                  {
+                    "id": "ntbuu9sbvv",
+                    "kind": "do",
+                    "call": {
+                      "id": "nmo420mov9",
+                      "kind": "call",
+                      "name": "walk_patrol",
+                      "args": [
+                        {
+                          "id": "n0lwn9rqmq",
+                          "kind": "ref",
+                          "name": "dt"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "n88pu6dyvu",
+                    "kind": "return"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nscz70m5z0",
+            "kind": "var",
+            "lead": [
+              ""
+            ],
+            "name": "gap",
+            "value": {
+              "id": "n1mq1v9jhe",
+              "kind": "binary",
+              "op": "/",
+              "left": {
+                "id": "nk7yqadtyx",
+                "kind": "call",
+                "name": "dist",
+                "words": "joined",
+                "args": [
+                  {
+                    "id": "n61daa3f4t",
+                    "kind": "member",
+                    "object": {
+                      "id": "nj38ptn7fs",
+                      "kind": "self"
+                    },
+                    "name": "pos"
+                  },
+                  {
+                    "id": "n82gf3n3wd",
+                    "kind": "member",
+                    "object": {
+                      "id": "nuv9e33965",
+                      "kind": "ref",
+                      "name": "target"
+                    },
+                    "name": "pos"
+                  }
+                ]
+              },
+              "right": {
+                "id": "nkz27d9hw6",
+                "kind": "call",
+                "name": "meters",
+                "args": [
+                  {
+                    "id": "n45pj8mm8p",
+                    "kind": "int",
+                    "value": "1"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "n8xkdciuve",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nfpkntq3jp",
+              "kind": "ref",
+              "name": "state"
+            },
+            "value": {
+              "id": "ntvs4zft3i",
+              "kind": "call",
+              "name": "next_state",
+              "args": [
+                {
+                  "id": "nz1c3tk59d",
+                  "kind": "ref",
+                  "name": "gap"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n74in8p4ii",
+            "kind": "match",
+            "subject": {
+              "id": "nhluzim7o4",
+              "kind": "ref",
+              "name": "state"
+            },
+            "cases": [
+              {
+                "id": "neio2jr85t",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "n4al2yfvph",
+                    "kind": "member",
+                    "object": {
+                      "id": "n6v9z4235b",
+                      "kind": "ref",
+                      "name": "State"
+                    },
+                    "name": "Patrol"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "nu07nu2zi8",
+                    "kind": "do",
+                    "call": {
+                      "id": "n3xh4zs0sa",
+                      "kind": "call",
+                      "name": "walk_patrol",
+                      "args": [
+                        {
+                          "id": "nvdql0t4dt",
+                          "kind": "ref",
+                          "name": "dt"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "nvf876ju8p",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "nzosnelczt",
+                    "kind": "member",
+                    "object": {
+                      "id": "ndaqv3cqr0",
+                      "kind": "ref",
+                      "name": "State"
+                    },
+                    "name": "Chase"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "ngbi8bwvp9",
+                    "kind": "do",
+                    "call": {
+                      "id": "nb0eaquapp",
+                      "kind": "call",
+                      "name": "step_to",
+                      "args": [
+                        {
+                          "id": "nxq57iweek",
+                          "kind": "call",
+                          "name": "cell_of",
+                          "args": [
+                            {
+                              "id": "nt4tomflw8",
+                              "kind": "member",
+                              "object": {
+                                "id": "n85mtfdq86",
+                                "kind": "ref",
+                                "name": "target"
+                              },
+                              "name": "pos"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "n55dhqdne2",
+                          "kind": "ref",
+                          "name": "dt"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "n8xlu65zna",
+                "kind": "case",
+                "values": [
+                  {
+                    "id": "ngfpuazzi6",
+                    "kind": "member",
+                    "object": {
+                      "id": "nsy7gw2222",
+                      "kind": "ref",
+                      "name": "State"
+                    },
+                    "name": "Attack"
+                  }
+                ],
+                "body": [
+                  {
+                    "id": "nqywrrsno2",
+                    "kind": "if",
+                    "branches": [
+                      {
+                        "id": "n99hwlyvua",
+                        "kind": "branch",
+                        "cond": {
+                          "id": "nt3na5yn8g",
+                          "kind": "binary",
+                          "op": "<=",
+                          "left": {
+                            "id": "nxusy1ja9u",
+                            "kind": "ref",
+                            "name": "cooldown"
+                          },
+                          "right": {
+                            "id": "niheil8g57",
+                            "kind": "int",
+                            "value": "0"
+                          }
+                        },
+                        "body": [
+                          {
+                            "id": "nc1oxgolnw",
+                            "kind": "emit",
+                            "event": "attacked",
+                            "args": [
+                              {
+                                "id": "n17bh4ykim",
+                                "kind": "ref",
+                                "name": "target"
+                              }
+                            ]
+                          },
+                          {
+                            "id": "nx8ku6wd8l",
+                            "kind": "assign",
+                            "op": "=",
+                            "target": {
+                              "id": "nwnqxmmgpw",
+                              "kind": "ref",
+                              "name": "cooldown"
+                            },
+                            "value": {
+                              "id": "niyjhfpo4q",
+                              "kind": "ref",
+                              "name": "attack_wait"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ngs2zw7uee",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# Loses interest a little later than it notices, so it does not flicker at the edge."
+        ],
+        "name": "next_state",
+        "params": [
+          {
+            "id": "nqa89jddru",
+            "kind": "param",
+            "name": "gap",
+            "type": {
+              "t": "float"
+            }
+          }
+        ],
+        "returns": {
+          "t": "enum",
+          "name": "State"
+        },
+        "body": [
+          {
+            "id": "ncjerrwo94",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nd8u028dp6",
+                "kind": "branch",
+                "cond": {
+                  "id": "nwqot48vhy",
+                  "kind": "binary",
+                  "op": "<=",
+                  "left": {
+                    "id": "nxa4flso85",
+                    "kind": "ref",
+                    "name": "gap"
+                  },
+                  "right": {
+                    "id": "nbqh7ek138",
+                    "kind": "ref",
+                    "name": "attack_range"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "np559aaozy",
+                    "kind": "return",
+                    "value": {
+                      "id": "nb9j0aru20",
+                      "kind": "member",
+                      "object": {
+                        "id": "n41mzuhpxc",
+                        "kind": "ref",
+                        "name": "State"
+                      },
+                      "name": "Attack"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nbpm41ju26",
+            "kind": "var",
+            "name": "limit",
+            "value": {
+              "id": "no5ms6bagp",
+              "kind": "ref",
+              "name": "see_range"
+            }
+          },
+          {
+            "id": "noek824kr3",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nobntsghrt",
+                "kind": "branch",
+                "cond": {
+                  "id": "nl75ip7tu0",
+                  "kind": "binary",
+                  "op": "!=",
+                  "left": {
+                    "id": "nz97gbt153",
+                    "kind": "ref",
+                    "name": "state"
+                  },
+                  "right": {
+                    "id": "nucpb479y6",
+                    "kind": "member",
+                    "object": {
+                      "id": "n8fpkr1v7q",
+                      "kind": "ref",
+                      "name": "State"
+                    },
+                    "name": "Patrol"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "n82irnjuzb",
+                    "kind": "assign",
+                    "op": "*=",
+                    "target": {
+                      "id": "npl7ft9adf",
+                      "kind": "ref",
+                      "name": "limit"
+                    },
+                    "value": {
+                      "id": "nmz4si778v",
+                      "kind": "float",
+                      "value": "1.5"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nnlxkii7kg",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nm0adjcy3s",
+                "kind": "branch",
+                "cond": {
+                  "id": "nlps1jixi3",
+                  "kind": "binary",
+                  "op": "<=",
+                  "left": {
+                    "id": "nsutam06og",
+                    "kind": "ref",
+                    "name": "gap"
+                  },
+                  "right": {
+                    "id": "n256f29c8i",
+                    "kind": "ref",
+                    "name": "limit"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nppabxb7mq",
+                    "kind": "return",
+                    "value": {
+                      "id": "n065gthbst",
+                      "kind": "member",
+                      "object": {
+                        "id": "nacqd4zost",
+                        "kind": "ref",
+                        "name": "State"
+                      },
+                      "name": "Chase"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ng2e1toprb",
+            "kind": "return",
+            "value": {
+              "id": "ndkwvakwlf",
+              "kind": "member",
+              "object": {
+                "id": "ne8rdfjn27",
+                "kind": "ref",
+                "name": "State"
+              },
+              "name": "Patrol"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n01feuh8ll",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "walk_patrol",
+        "params": [
+          {
+            "id": "nwj72s7mmj",
+            "kind": "param",
+            "name": "dt",
+            "type": {
+              "t": "float"
+            }
+          }
+        ],
+        "body": [
+          {
+            "id": "nxs6yluc4g",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nqmwzn6qn9",
+                "kind": "branch",
+                "cond": {
+                  "id": "nvvpxdf3ns",
+                  "kind": "member",
+                  "object": {
+                    "id": "nb7jeomv84",
+                    "kind": "ref",
+                    "name": "patrol"
+                  },
+                  "name": "is_empty"
+                },
+                "body": [
+                  {
+                    "id": "n3n352raoe",
+                    "kind": "return"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "n97qhv3lyj",
+            "kind": "var",
+            "name": "goal",
+            "value": {
+              "id": "neisquamxe",
+              "kind": "index",
+              "object": {
+                "id": "nka27yxmwg",
+                "kind": "ref",
+                "name": "patrol"
+              },
+              "index": {
+                "id": "nqq2gtipm5",
+                "kind": "ref",
+                "name": "patrol_at"
+              }
+            }
+          },
+          {
+            "id": "nm4zxhwnpe",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "n1ucis5x66",
+                "kind": "branch",
+                "cond": {
+                  "id": "ntmvnguple",
+                  "kind": "call",
+                  "name": "step_to",
+                  "args": [
+                    {
+                      "id": "n8v4h9oolt",
+                      "kind": "ref",
+                      "name": "goal"
+                    },
+                    {
+                      "id": "nvxeass13k",
+                      "kind": "ref",
+                      "name": "dt"
+                    }
+                  ]
+                },
+                "body": [
+                  {
+                    "id": "nyf8wgpvrf",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "n3gavui9ga",
+                      "kind": "ref",
+                      "name": "patrol_at"
+                    },
+                    "value": {
+                      "id": "nakldllaz2",
+                      "kind": "binary",
+                      "op": "+",
+                      "left": {
+                        "id": "n5tgo98h5c",
+                        "kind": "binary",
+                        "op": "%",
+                        "left": {
+                          "id": "n6wmnw7wvy",
+                          "kind": "ref",
+                          "name": "patrol_at"
+                        },
+                        "right": {
+                          "id": "n5gzfv6w8t",
+                          "kind": "member",
+                          "object": {
+                            "id": "nlv3bufxct",
+                            "kind": "ref",
+                            "name": "patrol"
+                          },
+                          "name": "count"
+                        }
+                      },
+                      "right": {
+                        "id": "nffnhybwm9",
+                        "kind": "int",
+                        "value": "1"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nblqxbbv08",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# Walks one step along the shortest way over the grid. True once it is there."
+        ],
+        "name": "step_to",
+        "params": [
+          {
+            "id": "no9lsm4y7k",
+            "kind": "param",
+            "name": "goal",
+            "type": {
+              "t": "vec2"
+            }
+          },
+          {
+            "id": "nh91c0c7xj",
+            "kind": "param",
+            "name": "dt",
+            "type": {
+              "t": "float"
+            }
+          }
+        ],
+        "returns": {
+          "t": "bool"
+        },
+        "body": [
+          {
+            "id": "nq2i5r1ttw",
+            "kind": "var",
+            "name": "here",
+            "value": {
+              "id": "nkhb31jbf2",
+              "kind": "call",
+              "name": "cell_of",
+              "args": [
+                {
+                  "id": "n4bc7vayah",
+                  "kind": "member",
+                  "object": {
+                    "id": "nsbqa7h0mk",
+                    "kind": "self"
+                  },
+                  "name": "pos"
+                }
+              ]
+            }
+          },
+          {
+            "id": "nsyc1p0ppw",
+            "kind": "var",
+            "name": "next",
+            "value": {
+              "id": "nou47hujyt",
+              "kind": "ref",
+              "name": "goal"
+            }
+          },
+          {
+            "id": "n8e77m66kk",
+            "kind": "var",
+            "name": "path",
+            "value": {
+              "id": "nvbdx0swee",
+              "kind": "call",
+              "name": "grid_path",
+              "words": "joined",
+              "args": [
+                {
+                  "id": "nw5j8mmkxz",
+                  "kind": "ref",
+                  "name": "here"
+                },
+                {
+                  "id": "ngv71h03l5",
+                  "kind": "ref",
+                  "name": "goal"
+                },
+                {
+                  "id": "nzm6v9e1tp",
+                  "kind": "ref",
+                  "name": "grid_size"
+                },
+                {
+                  "id": "nn6fi44u1a",
+                  "kind": "ref",
+                  "name": "walls"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n8wm2bpwuk",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "naez6j8niq",
+                "kind": "branch",
+                "cond": {
+                  "id": "ngqo4qjc4w",
+                  "kind": "unary",
+                  "op": "not",
+                  "value": {
+                    "id": "nxu9jrqaja",
+                    "kind": "member",
+                    "object": {
+                      "id": "ndbkd905el",
+                      "kind": "ref",
+                      "name": "path"
+                    },
+                    "name": "is_empty"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "nfk559fzzr",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "ndj7x51n4u",
+                      "kind": "ref",
+                      "name": "next"
+                    },
+                    "value": {
+                      "id": "nqzwog4x5g",
+                      "kind": "member",
+                      "object": {
+                        "id": "neppc6jzu5",
+                        "kind": "ref",
+                        "name": "path"
+                      },
+                      "name": "first"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "ndt2l97k78",
+                "kind": "branch",
+                "cond": {
+                  "id": "nouy2xkli6",
+                  "kind": "binary",
+                  "op": "!=",
+                  "left": {
+                    "id": "nn6lo10tkv",
+                    "kind": "ref",
+                    "name": "here"
+                  },
+                  "right": {
+                    "id": "n23gsm0ye7",
+                    "kind": "ref",
+                    "name": "goal"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "npwfa8xprx",
+                    "kind": "return",
+                    "trail": "# no way through",
+                    "value": {
+                      "id": "n6pk8s3oh5",
+                      "kind": "bool",
+                      "value": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "npstsokfh4",
+            "kind": "var",
+            "lead": [
+              ""
+            ],
+            "name": "point",
+            "value": {
+              "id": "n37mm742nl",
+              "kind": "call",
+              "name": "place_of",
+              "args": [
+                {
+                  "id": "n85j5atlpp",
+                  "kind": "ref",
+                  "name": "next"
+                }
+              ]
+            }
+          },
+          {
+            "id": "ntq4weu1w6",
+            "kind": "do",
+            "call": {
+              "id": "nrc83qslp4",
+              "kind": "call",
+              "name": "look_at",
+              "args": [
+                {
+                  "id": "njhniiww20",
+                  "kind": "ref",
+                  "name": "point"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n405jowlq6",
+            "kind": "do",
+            "call": {
+              "id": "nunuwkmrv0",
+              "kind": "call",
+              "name": "move",
+              "args": [
+                {
+                  "id": "nx5u7g48nu",
+                  "kind": "binary",
+                  "op": "-",
+                  "left": {
+                    "id": "na92gks1nx",
+                    "kind": "call",
+                    "name": "move_to",
+                    "words": "joined",
+                    "args": [
+                      {
+                        "id": "n5ovifnx2t",
+                        "kind": "member",
+                        "object": {
+                          "id": "n0edl1ahwj",
+                          "kind": "self"
+                        },
+                        "name": "pos"
+                      },
+                      {
+                        "id": "njmt6m1vii",
+                        "kind": "ref",
+                        "name": "point"
+                      },
+                      {
+                        "id": "n1qyav5mrf",
+                        "kind": "binary",
+                        "op": "*",
+                        "left": {
+                          "id": "nld0cwoj1w",
+                          "kind": "call",
+                          "name": "meters",
+                          "args": [
+                            {
+                              "id": "ne8y3lv2c5",
+                              "kind": "ref",
+                              "name": "speed"
+                            }
+                          ]
+                        },
+                        "right": {
+                          "id": "n33elop1db",
+                          "kind": "ref",
+                          "name": "dt"
+                        }
+                      }
+                    ]
+                  },
+                  "right": {
+                    "id": "nun8qzdlyn",
+                    "kind": "member",
+                    "object": {
+                      "id": "n1ftcozpt6",
+                      "kind": "self"
+                    },
+                    "name": "pos"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "n3sdiio1x7",
+            "kind": "return",
+            "value": {
+              "id": "n8y6qymn0h",
+              "kind": "binary",
+              "op": "<",
+              "left": {
+                "id": "ntanqlaq43",
+                "kind": "call",
+                "name": "dist",
+                "words": "joined",
+                "args": [
+                  {
+                    "id": "n5kad5rho7",
+                    "kind": "member",
+                    "object": {
+                      "id": "ne8ofu9qxz",
+                      "kind": "self"
+                    },
+                    "name": "pos"
+                  },
+                  {
+                    "id": "ni5sdz38da",
+                    "kind": "call",
+                    "name": "place_of",
+                    "args": [
+                      {
+                        "id": "nkgp7b16bn",
+                        "kind": "ref",
+                        "name": "goal"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "id": "n2lgg7oohp",
+                "kind": "call",
+                "name": "meters",
+                "args": [
+                  {
+                    "id": "nrk6rlgeh4",
+                    "kind": "float",
+                    "value": "0.05"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ny2cmtgruw",
+        "kind": "fn",
+        "lead": [
+          "",
+          "# Grid cells are one metre wide and start at (1, 1)."
+        ],
+        "name": "cell_of",
+        "params": [
+          {
+            "id": "n8j01wprfl",
+            "kind": "param",
+            "name": "pos",
+            "type": {
+              "t": "vec3"
+            }
+          }
+        ],
+        "returns": {
+          "t": "vec2"
+        },
+        "body": [
+          {
+            "id": "nshteswp43",
+            "kind": "var",
+            "name": "spot",
+            "value": {
+              "id": "nwo2vawziz",
+              "kind": "binary",
+              "op": "/",
+              "left": {
+                "id": "nd210yb123",
+                "kind": "call",
+                "name": "to_ground",
+                "args": [
+                  {
+                    "id": "nm991mmxuv",
+                    "kind": "ref",
+                    "name": "pos"
+                  }
+                ]
+              },
+              "right": {
+                "id": "nrsbjlgy70",
+                "kind": "call",
+                "name": "meters",
+                "args": [
+                  {
+                    "id": "n17f1e65iv",
+                    "kind": "int",
+                    "value": "1"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "n2rpps12sx",
+            "kind": "return",
+            "value": {
+              "id": "nu9d41ls3e",
+              "kind": "call",
+              "name": "vec2",
+              "args": [
+                {
+                  "id": "nvd4zum94y",
+                  "kind": "call",
+                  "name": "round",
+                  "args": [
+                    {
+                      "id": "nwmmqw77m3",
+                      "kind": "member",
+                      "object": {
+                        "id": "naedwdq4ja",
+                        "kind": "ref",
+                        "name": "spot"
+                      },
+                      "name": "x"
+                    }
+                  ]
+                },
+                {
+                  "id": "n3uvenc742",
+                  "kind": "call",
+                  "name": "round",
+                  "args": [
+                    {
+                      "id": "n0jm0ga16a",
+                      "kind": "member",
+                      "object": {
+                        "id": "n0tmui5hmy",
+                        "kind": "ref",
+                        "name": "spot"
+                      },
+                      "name": "y"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "n7i4ddzpvh",
+        "kind": "fn",
+        "lead": [
+          ""
+        ],
+        "name": "place_of",
+        "params": [
+          {
+            "id": "ncg3nzgncr",
+            "kind": "param",
+            "name": "cell",
+            "type": {
+              "t": "vec2"
+            }
+          }
+        ],
+        "returns": {
+          "t": "vec3"
+        },
+        "body": [
+          {
+            "id": "npcjf28dn2",
+            "kind": "return",
+            "value": {
+              "id": "n7cnd56i4d",
+              "kind": "binary",
+              "op": "*",
+              "left": {
+                "id": "nvakvj1ivh",
+                "kind": "call",
+                "name": "from_ground",
+                "args": [
+                  {
+                    "id": "n0v28ccxw2",
+                    "kind": "ref",
+                    "name": "cell"
+                  }
+                ]
+              },
+              "right": {
+                "id": "n9zfgvj0pz",
+                "kind": "call",
+                "name": "meters",
+                "args": [
+                  {
+                    "id": "ns90c9kmnn",
+                    "kind": "int",
+                    "value": "1"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {},
+    "frames": []
+  }
+}

@@ -1,0 +1,34 @@
+# For tests/godot-fixture/world.gd: walls, touching, keys and path finding in the real engine.
+script Tester
+event done(what: text)
+prop mode: text = "walk"
+prop goal: vec3
+
+on start
+    log("{mode}: ready")
+
+on tick(dt)
+    match mode
+        "walk"
+            move(goal * dt)
+        "keys"
+            walk_with_keys("left", "right", "back", "forward", 2)
+        "path"
+            if go_to(goal at 4)
+                mode = "there"
+                emit done("path")
+
+on press "jump"
+    log("{mode}: jump")
+
+on release "jump"
+    log("{mode}: jump over")
+
+on overlap(other)
+    log("{mode}: touches {other.name}")
+
+on overlap_end(other)
+    log("{mode}: lets go of {other.name}")
+
+on Tester.done(what, who)
+    log("{mode} hears {what} from {who.name}")

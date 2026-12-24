@@ -1,0 +1,22 @@
+{
+  "name": "@kitchen-suite/recipe-cli",
+  "version": "0.6.0",
+  "description": "The recipe command: check, format, sync, build and serve.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "recipe": "./dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@kitchen-suite/recipe-core": "0.6.0",
+    "@kitchen-suite/recipe-language": "0.6.0",
+    "@kitchen-suite/recipe-transpiler-csharp": "0.6.0",
+    "@kitchen-suite/recipe-transpiler-gdscript": "0.6.0",
+    "@kitchen-suite/recipe-transpiler-unreal-cpp": "0.6.0"
+  }
+}

@@ -1,0 +1,23 @@
+# Random things: only what is true for every dice.
+script Luck
+
+on start
+    bad = 0
+    var seen = list(0, 0, 0, 0, 0, 0)
+    repeat 2000
+        n = rand_int(1 to 6)
+        if n < 1 or n > 6
+            bad += 1
+        else
+            seen(n) += 1
+        x = rand(2 to 3)
+        if x < 2 or x > 3
+            bad += 1
+        if chance(0)
+            bad += 1
+        if not chance(1)
+            bad += 1
+    log(bad)
+    for how_often in seen
+        log(how_often > 200)
+    log(rand_int(4, 4))

@@ -1,0 +1,82 @@
+# The rules: counts the cheese and the lives, shows the texts, and decides who wins.
+script Game
+
+enum Stage = Title, Playing, Over
+
+prop lives = 3 in 1 to 9
+prop life_bonus = 5  # points for every life that is left at the end
+
+event started()
+event all_eaten()
+event ended(won: bool)
+
+var stage = Stage.Title
+var score = 0
+var eaten = 0
+var total = 0
+var seconds = 0.0
+
+on start
+    total = find_all("cheese").count
+    show_status()
+    say("MIDNIGHT SNACK", "Eat all the cheese, then run back to your hole.\nArrows or WASD: run    Space: dash\nPress Space to start")
+
+on tick(dt)
+    if stage = Stage.Playing
+        seconds += dt
+
+on press "jump"
+    if stage = Stage.Title
+        stage = Stage.Playing
+        hush()
+        emit started()
+    elif stage = Stage.Over
+        restart_level()
+
+on Cheese.eaten(points)
+    score += points
+    eaten += 1
+    show_status()
+    if eaten = total
+        emit all_eaten()
+
+on Cat.caught
+    if stage != Stage.Playing
+        return
+    lives -= 1
+    show_status()
+    if lives = 0
+        finish(false)
+
+on Hole.reached
+    if stage = Stage.Playing
+        score += lives * life_bonus
+        show_status()
+        finish(true)
+
+func finish(won: bool)
+    stage = Stage.Over
+    var title = "CAUGHT!"
+    if won
+        title = "HOME SAFE!"
+    say(title, "Score {score}    Time {round(seconds)} s\nPress Space to play again")
+    emit ended(won)
+
+func show_status()
+    show_on("status", "Cheese {eaten} of {total}    Lives {lives}    Score {score}")
+
+# The big text in the middle, on its dark panel.
+func say(title: text, words: text)
+    show_on("title", title)
+    show_on("words", words)
+    for part in find_all("message")
+        set_visible(part to true)
+
+func hush()
+    for part in find_all("message")
+        set_visible(part to false)
+
+func show_on(tag: text, words: text)
+    var label = find(tag)
+    if label != none
+        set_text(label to words)

@@ -1,0 +1,77 @@
+# A bag with stacks of items, a weight limit and a quick bar.
+script Inventory
+
+enum Rarity = Common, Rare, Epic
+
+const WEIGHTS = dictionary(
+    "apple": 0.2,
+    "potion": 0.5,
+    "sword": 4.0,  # the heavy one
+)
+
+prop max_weight = 10.0 in 0 to 100
+prop slots = 3
+
+event changed(item: text, amount: int)
+event refused(item: text)
+
+var stacks: dictionary(text: int)
+var quick_bar: list of text
+
+on start
+    add("apple", 5)
+    add("sword")
+    add("sword", 2)  # too heavy, so it is refused
+    use("apple")
+    log("Carrying {weight()} of {max_weight}")
+
+# Puts items in the bag. Says whether they fitted.
+func add(item: text, amount = 1) -> bool
+    var each_weight = WEIGHTS(item) else 1.0
+    if weight() + each_weight * amount > max_weight
+        emit refused(item)
+        return false
+    stacks(item) += amount
+    if not quick_bar.has(item) and quick_bar.count < slots
+        quick_bar.add(item)
+    emit changed(item, amount_of(item))
+    return true
+
+func use(item: text) -> bool
+    var have = amount_of(item)
+    if have = 0
+        return false
+    if have = 1
+        stacks.remove(item)
+        quick_bar.remove(item)
+    else
+        stacks(item) = have - 1
+    emit changed(item, have - 1)
+    return true
+
+func amount_of(item: text) -> int
+    return stacks(item) else 0
+
+func weight() -> float
+    var total = 0.0
+    for amount at item in stacks
+        total += (WEIGHTS(item) else 1.0) * amount
+    return total
+
+# The quick bar as text, counting from 1 like the slots on screen.
+func describe() -> text
+    var lines: list of text
+    for item at slot in quick_bar
+        lines.add(slot + ". " + item + " x" + amount_of(item) + " (" + rarity(item) + ")")
+    if lines.is_empty
+        return "empty"
+    return lines.join(", ")
+
+func rarity(item: text) -> Rarity
+    match item
+        "sword"
+            return Rarity.Epic
+        "potion"
+            return Rarity.Rare
+        else
+            return Rarity.Common

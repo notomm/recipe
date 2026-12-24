@@ -1,0 +1,23 @@
+{
+  "name": "@kitchen-suite/recipe-node-view",
+  "version": "0.6.0",
+  "description": "The visual node view as one web component, <recipe-node-view>.",
+  "author": "The Kitchen Suite contributors",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/recipe-node-view.js"
+    }
+  },
+  "files": [
+    "dist",
+    "index.d.ts"
+  ],
+  "dependencies": {
+    "@kitchen-suite/recipe-core": "0.6.0",
+    "@kitchen-suite/recipe-language": "0.6.0"
+  }
+}

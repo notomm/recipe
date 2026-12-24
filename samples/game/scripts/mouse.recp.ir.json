@@ -1,0 +1,812 @@
+{
+  "$schema": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-ir.v1.schema.json",
+  "format": "recipe-ir",
+  "version": 1,
+  "script": {
+    "id": "nxkziy3qfv",
+    "kind": "script",
+    "lead": [
+      "# The player: runs with the keys, and dashes past a cat with the jump button."
+    ],
+    "name": "Mouse",
+    "body": [
+      {
+        "id": "nsxxdttsip",
+        "kind": "prop",
+        "lead": [
+          ""
+        ],
+        "trail": "# metres per second",
+        "name": "speed",
+        "value": {
+          "id": "n8ezfexxrt",
+          "kind": "float",
+          "value": "4.2"
+        },
+        "min": {
+          "id": "njjromak0j",
+          "kind": "int",
+          "value": "0"
+        },
+        "max": {
+          "id": "n3l9bousnu",
+          "kind": "int",
+          "value": "20"
+        }
+      },
+      {
+        "id": "nqndt4cx9j",
+        "kind": "prop",
+        "name": "dash_speed",
+        "value": {
+          "id": "n1m8e39vyb",
+          "kind": "float",
+          "value": "11.0"
+        },
+        "min": {
+          "id": "nj3q91mex7",
+          "kind": "int",
+          "value": "0"
+        },
+        "max": {
+          "id": "n78ko4x9pk",
+          "kind": "int",
+          "value": "40"
+        }
+      },
+      {
+        "id": "ni8k5lpq53",
+        "kind": "prop",
+        "trail": "# seconds",
+        "name": "dash_time",
+        "value": {
+          "id": "nc33himgi9",
+          "kind": "float",
+          "value": "0.16"
+        }
+      },
+      {
+        "id": "nunpe2qqqc",
+        "kind": "prop",
+        "trail": "# seconds until the next dash",
+        "name": "dash_wait",
+        "value": {
+          "id": "nybszgx0lt",
+          "kind": "float",
+          "value": "1.5"
+        }
+      },
+      {
+        "id": "nb3k0qaa0e",
+        "kind": "prop",
+        "trail": "# higher = starts and stops faster",
+        "name": "ease",
+        "value": {
+          "id": "nswzynbny0",
+          "kind": "float",
+          "value": "18.0"
+        }
+      },
+      {
+        "id": "nw21gdpqox",
+        "kind": "event",
+        "lead": [
+          ""
+        ],
+        "name": "dashed",
+        "params": []
+      },
+      {
+        "id": "njxj7xvzjg",
+        "kind": "var",
+        "lead": [
+          ""
+        ],
+        "name": "playing",
+        "value": {
+          "id": "no13euu792",
+          "kind": "bool",
+          "value": false
+        }
+      },
+      {
+        "id": "n0budetjf6",
+        "kind": "var",
+        "name": "home",
+        "value": {
+          "id": "niary6zob1",
+          "kind": "call",
+          "name": "vec3",
+          "args": [
+            {
+              "id": "nmj1v61h1j",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "nm30y5e88u",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "n74lx8jhbf",
+              "kind": "int",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "n0jp0j525y",
+        "kind": "var",
+        "name": "velocity",
+        "value": {
+          "id": "n1lrnyacc9",
+          "kind": "call",
+          "name": "vec3",
+          "args": [
+            {
+              "id": "nf6e44h6hm",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "nooekz5cnb",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "n4zqhbq5wa",
+              "kind": "int",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "nrbajjezyx",
+        "kind": "var",
+        "name": "dash_left",
+        "value": {
+          "id": "nbvrl75vif",
+          "kind": "float",
+          "value": "0.0"
+        }
+      },
+      {
+        "id": "ni8bh0kcq8",
+        "kind": "var",
+        "name": "wait_left",
+        "value": {
+          "id": "nkt82dbeyn",
+          "kind": "float",
+          "value": "0.0"
+        }
+      },
+      {
+        "id": "nsny3w9azr",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "start",
+        "args": [],
+        "body": [
+          {
+            "id": "nbo27yj2dk",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nzrcveyhn1",
+              "kind": "ref",
+              "name": "home"
+            },
+            "value": {
+              "id": "n2jwuk0vkk",
+              "kind": "member",
+              "object": {
+                "id": "nby2oozdwz",
+                "kind": "self"
+              },
+              "name": "pos"
+            }
+          }
+        ]
+      },
+      {
+        "id": "nls9y69z50",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Game",
+        "event": "started",
+        "args": [],
+        "body": [
+          {
+            "id": "nsgy01w07m",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nav0q8r6ae",
+              "kind": "ref",
+              "name": "playing"
+            },
+            "value": {
+              "id": "nmtjjpd4pj",
+              "kind": "bool",
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "ns9bc9swnl",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "of": "Game",
+        "event": "ended",
+        "args": [],
+        "body": [
+          {
+            "id": "nq3o6j2wdz",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nnpnc8q1du",
+              "kind": "ref",
+              "name": "playing"
+            },
+            "value": {
+              "id": "ne4n328c2n",
+              "kind": "bool",
+              "value": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "nobqknx96n",
+        "kind": "on",
+        "lead": [
+          "",
+          "# Caught, but with a life left: back to the hole."
+        ],
+        "of": "Cat",
+        "event": "caught",
+        "args": [],
+        "body": [
+          {
+            "id": "n6342566nm",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "nx3yxe021r",
+              "kind": "member",
+              "object": {
+                "id": "n231e9xcpl",
+                "kind": "self"
+              },
+              "name": "pos"
+            },
+            "value": {
+              "id": "nihaw8b12e",
+              "kind": "ref",
+              "name": "home"
+            }
+          },
+          {
+            "id": "n93bxfmnzk",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "n6brc3mfty",
+              "kind": "ref",
+              "name": "velocity"
+            },
+            "value": {
+              "id": "nbuhvstp1m",
+              "kind": "call",
+              "name": "vec3",
+              "args": [
+                {
+                  "id": "n5auxv0isa",
+                  "kind": "int",
+                  "value": "0"
+                },
+                {
+                  "id": "n96u8rur2k",
+                  "kind": "int",
+                  "value": "0"
+                },
+                {
+                  "id": "nyrfspf27d",
+                  "kind": "int",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          {
+            "id": "n86jcju53u",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "n7m53l90zv",
+              "kind": "ref",
+              "name": "dash_left"
+            },
+            "value": {
+              "id": "nom7xo4j7o",
+              "kind": "int",
+              "value": "0"
+            }
+          }
+        ]
+      },
+      {
+        "id": "n3i5mk5bxj",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "press",
+        "filter": "jump",
+        "args": [],
+        "body": [
+          {
+            "id": "ne6dkomw3b",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nzpfgdsrmf",
+                "kind": "branch",
+                "cond": {
+                  "id": "n2z9xnr044",
+                  "kind": "binary",
+                  "op": "and",
+                  "left": {
+                    "id": "niv7og9lvo",
+                    "kind": "binary",
+                    "op": "and",
+                    "left": {
+                      "id": "nxt99s0ir8",
+                      "kind": "ref",
+                      "name": "playing"
+                    },
+                    "right": {
+                      "id": "npdolfh3ri",
+                      "kind": "binary",
+                      "op": "<=",
+                      "left": {
+                        "id": "nrftlag45e",
+                        "kind": "ref",
+                        "name": "wait_left"
+                      },
+                      "right": {
+                        "id": "nmesbbhhju",
+                        "kind": "int",
+                        "value": "0"
+                      }
+                    }
+                  },
+                  "right": {
+                    "id": "n34i5bt7h2",
+                    "kind": "binary",
+                    "op": ">",
+                    "left": {
+                      "id": "nhd5tnmyai",
+                      "kind": "member",
+                      "object": {
+                        "id": "nu5ahrjrl7",
+                        "kind": "ref",
+                        "name": "velocity"
+                      },
+                      "name": "length"
+                    },
+                    "right": {
+                      "id": "n91u7dsf51",
+                      "kind": "call",
+                      "name": "meters",
+                      "args": [
+                        {
+                          "id": "nr8shmcrwo",
+                          "kind": "int",
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "body": [
+                  {
+                    "id": "n7aqn7kakm",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "nbj3mldzsp",
+                      "kind": "ref",
+                      "name": "dash_left"
+                    },
+                    "value": {
+                      "id": "n88afzv2m0",
+                      "kind": "ref",
+                      "name": "dash_time"
+                    }
+                  },
+                  {
+                    "id": "nc3jt3daz2",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "np19ymak5g",
+                      "kind": "ref",
+                      "name": "wait_left"
+                    },
+                    "value": {
+                      "id": "n3mr1ctnvh",
+                      "kind": "ref",
+                      "name": "dash_wait"
+                    }
+                  },
+                  {
+                    "id": "nnjz0s9m28",
+                    "kind": "emit",
+                    "event": "dashed",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "noi5mhgcif",
+        "kind": "on",
+        "lead": [
+          ""
+        ],
+        "event": "tick",
+        "args": [
+          "dt"
+        ],
+        "body": [
+          {
+            "id": "n2avcx9v3h",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nubn18b9qh",
+                "kind": "branch",
+                "cond": {
+                  "id": "nwgg9iajvq",
+                  "kind": "unary",
+                  "op": "not",
+                  "value": {
+                    "id": "na7h7j8i3l",
+                    "kind": "ref",
+                    "name": "playing"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "n236syfl49",
+                    "kind": "return"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nxwzqjh67r",
+            "kind": "assign",
+            "op": "=",
+            "target": {
+              "id": "n7uqh0l8mp",
+              "kind": "ref",
+              "name": "wait_left"
+            },
+            "value": {
+              "id": "nvzpmczeyc",
+              "kind": "call",
+              "name": "max",
+              "args": [
+                {
+                  "id": "nj6ua525hr",
+                  "kind": "int",
+                  "value": "0"
+                },
+                {
+                  "id": "n7n66fxt60",
+                  "kind": "binary",
+                  "op": "-",
+                  "left": {
+                    "id": "nzit62v76n",
+                    "kind": "ref",
+                    "name": "wait_left"
+                  },
+                  "right": {
+                    "id": "nrtiabwbp6",
+                    "kind": "ref",
+                    "name": "dt"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "nahwn9cum9",
+            "kind": "var",
+            "lead": [
+              ""
+            ],
+            "name": "wish",
+            "value": {
+              "id": "nx34wjddq4",
+              "kind": "call",
+              "name": "from_ground",
+              "args": [
+                {
+                  "id": "ngmcgdn2sm",
+                  "kind": "call",
+                  "name": "direction_from_keys",
+                  "args": [
+                    {
+                      "id": "njltpumui5",
+                      "kind": "text",
+                      "value": "left"
+                    },
+                    {
+                      "id": "nhe0y0e3ok",
+                      "kind": "text",
+                      "value": "right"
+                    },
+                    {
+                      "id": "nyjybglsim",
+                      "kind": "text",
+                      "value": "back"
+                    },
+                    {
+                      "id": "n3v35ru8xt",
+                      "kind": "text",
+                      "value": "forward"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "n3b0pd715q",
+            "kind": "if",
+            "branches": [
+              {
+                "id": "nqbnpiq2h0",
+                "kind": "branch",
+                "cond": {
+                  "id": "nnfytiwbqz",
+                  "kind": "binary",
+                  "op": ">",
+                  "left": {
+                    "id": "n7ym72lg1e",
+                    "kind": "ref",
+                    "name": "dash_left"
+                  },
+                  "right": {
+                    "id": "n727etmsmu",
+                    "kind": "int",
+                    "value": "0"
+                  }
+                },
+                "body": [
+                  {
+                    "id": "npdfe50pmk",
+                    "kind": "assign",
+                    "op": "-=",
+                    "target": {
+                      "id": "nlsyesgbgg",
+                      "kind": "ref",
+                      "name": "dash_left"
+                    },
+                    "value": {
+                      "id": "n1p0mubtky",
+                      "kind": "ref",
+                      "name": "dt"
+                    }
+                  },
+                  {
+                    "id": "nbq7okb5wf",
+                    "kind": "assign",
+                    "op": "=",
+                    "target": {
+                      "id": "nhvi7jcmnx",
+                      "kind": "ref",
+                      "name": "velocity"
+                    },
+                    "value": {
+                      "id": "neilkze1s7",
+                      "kind": "binary",
+                      "op": "*",
+                      "left": {
+                        "id": "nkw74m939e",
+                        "kind": "member",
+                        "object": {
+                          "id": "n1thyusz0l",
+                          "kind": "self"
+                        },
+                        "name": "forward"
+                      },
+                      "right": {
+                        "id": "nwvb5pvcvg",
+                        "kind": "call",
+                        "name": "meters",
+                        "args": [
+                          {
+                            "id": "nhtypba7w5",
+                            "kind": "ref",
+                            "name": "dash_speed"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "otherwise": {
+              "id": "nj141k233w",
+              "kind": "otherwise",
+              "body": [
+                {
+                  "id": "n5h8zn96zf",
+                  "kind": "assign",
+                  "op": "=",
+                  "target": {
+                    "id": "n0oiyzbd1q",
+                    "kind": "ref",
+                    "name": "velocity"
+                  },
+                  "value": {
+                    "id": "nadsksghua",
+                    "kind": "call",
+                    "name": "smooth_to",
+                    "words": "joined",
+                    "args": [
+                      {
+                        "id": "n8r5an5ey1",
+                        "kind": "ref",
+                        "name": "velocity"
+                      },
+                      {
+                        "id": "nzrvr6fxnn",
+                        "kind": "binary",
+                        "op": "*",
+                        "left": {
+                          "id": "ncpqm0iykg",
+                          "kind": "ref",
+                          "name": "wish"
+                        },
+                        "right": {
+                          "id": "nf9fwdexww",
+                          "kind": "call",
+                          "name": "meters",
+                          "args": [
+                            {
+                              "id": "niteatbk7b",
+                              "kind": "ref",
+                              "name": "speed"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "ndd291dffa",
+                        "kind": "ref",
+                        "name": "ease"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "n8v8smowwt",
+                  "kind": "if",
+                  "branches": [
+                    {
+                      "id": "nfx7zoofa9",
+                      "kind": "branch",
+                      "cond": {
+                        "id": "n9oa20jk8l",
+                        "kind": "binary",
+                        "op": ">",
+                        "left": {
+                          "id": "ny70q4x1p3",
+                          "kind": "member",
+                          "object": {
+                            "id": "no1bl0lzm8",
+                            "kind": "ref",
+                            "name": "wish"
+                          },
+                          "name": "length"
+                        },
+                        "right": {
+                          "id": "nuga1xua2l",
+                          "kind": "int",
+                          "value": "0"
+                        }
+                      },
+                      "body": [
+                        {
+                          "id": "ny6c8xrtk8",
+                          "kind": "do",
+                          "call": {
+                            "id": "n2qu91127t",
+                            "kind": "call",
+                            "name": "look_at",
+                            "args": [
+                              {
+                                "id": "n8st38soy2",
+                                "kind": "binary",
+                                "op": "+",
+                                "left": {
+                                  "id": "nx4cewjc6e",
+                                  "kind": "member",
+                                  "object": {
+                                    "id": "n2agv23nqe",
+                                    "kind": "self"
+                                  },
+                                  "name": "pos"
+                                },
+                                "right": {
+                                  "id": "naxy4i7zfz",
+                                  "kind": "ref",
+                                  "name": "wish"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "ntobjlhh0x",
+            "kind": "do",
+            "call": {
+              "id": "nooed5qm8h",
+              "kind": "call",
+              "name": "move",
+              "args": [
+                {
+                  "id": "n3l5xbresb",
+                  "kind": "binary",
+                  "op": "*",
+                  "left": {
+                    "id": "nj7dqlf8g5",
+                    "kind": "ref",
+                    "name": "velocity"
+                  },
+                  "right": {
+                    "id": "nmrlzy1fsn",
+                    "kind": "ref",
+                    "name": "dt"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "nodes": {},
+    "frames": []
+  }
+}

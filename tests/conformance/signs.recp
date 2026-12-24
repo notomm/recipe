@@ -1,0 +1,19 @@
+# Texts on actors, hiding them, and starting the level again.
+script Signs
+
+var turn = 0
+var board = none  # becomes an actor once it is found
+
+on start
+    board = find("board")
+
+on tick(dt)
+    turn += 1
+    if board != none
+        set_text(board to "Turn {turn}")
+        set_visible(board to turn != 1)
+    set_text(self to turn / 2)
+    if turn = 3
+        set_text(self to none)
+        set_visible(self to false)
+        restart_level()

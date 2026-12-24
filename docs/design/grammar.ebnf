@@ -1,0 +1,68 @@
+(* Recipe v1 grammar.
+   NEWLINE ends a line outside brackets. INDENT / DEDENT: a line that starts further right than its header opens a block.
+   A line that opens a block may end with ":". It is left out below.
+   Comments (# to the end of the line) and blank lines are kept by the parser but left out here. *)
+
+script      = "script" NAME NEWLINE { declaration } ;
+
+declaration = const | prop | var | enum | event | function | handler ;
+const       = "const" NAME [ ":" type ] "=" expr NEWLINE ;
+prop        = "prop" NAME [ ":" type ] [ "=" expr ] [ "in" bounds ] NEWLINE ;
+var         = "var" NAME [ ":" type ] [ "=" expr ] NEWLINE
+            | NAME ( ":" type [ "=" expr ] | "=" expr ) NEWLINE ;       (* without var: makes the variable at its first use *)
+enum        = "enum" NAME "=" NAME { "," NAME } NEWLINE ;
+event       = "event" NAME params NEWLINE ;
+function    = ( "func" | "fn" | "recp" ) NAME params [ "->" type ] NEWLINE [ block ] ;
+handler     = "on" [ NAME "." ] NAME [ TEXT ] [ "(" [ NAME { "," NAME } ] ")" ] NEWLINE [ block ] ;
+params      = "(" [ param { "," param } [ "," ] ] ")" ;
+param       = NAME [ ":" type ] [ "=" expr ] ;
+
+block       = INDENT { statement } DEDENT ;
+statement   = var | assign | call | if | for | repeat | while | match | return | emit
+            | ( "stop" | "break" | "skip" | "continue" ) NEWLINE ;
+assign      = target ( "=" | "+=" | "-=" | "*=" | "/=" ) expr NEWLINE ;
+target      = NAME | postfix "." NAME | postfix "(" expr ")" | postfix "[" expr "]" ;
+call        = postfix NEWLINE ;                         (* the last part must be a call *)
+if          = "if" expr NEWLINE [ block ]
+              { "elif" expr NEWLINE [ block ] }
+              [ "else" NEWLINE [ block ] ] ;
+for         = "for" NAME "in" bounds NEWLINE [ block ]
+            | "for" NAME [ "at" NAME | "," NAME ] "in" expr NEWLINE [ block ] ;
+                                                        (* item at position, or: position, item *)
+bounds      = expr "to" expr [ ( "step" | "by" ) expr ]
+            | [ "range" ] "(" expr "," expr [ "," expr ] ")" ;   (* both ends count; a step only in loops *)
+repeat      = "repeat" expr [ "times" ] NEWLINE [ block ] ;
+while       = "while" expr NEWLINE [ block ] ;
+match       = "match" expr NEWLINE INDENT { [ "case" ] expr { "," expr } NEWLINE [ block ] }
+              [ "else" NEWLINE [ block ] ] DEDENT ;
+return      = ( "return" | "leave" ) [ expr ] NEWLINE ;
+emit        = "emit" NAME items NEWLINE ;
+
+(* Loosest first. All binary operators group to the left; comparisons do not chain. *)
+expr        = or { "else" or } ;                        (* the value after else is used when the first is none *)
+or          = and { "or" and } ;
+and         = not { "and" not } ;
+not         = "not" not | compare ;
+compare     = sum [ ( "=" | "!=" | "<" | "<=" | ">" | ">=" ) sum ] ;
+                                                        (* "==" is read as "=". Right behind an = that stores a value, and at the start of a
+                                                           line, "=" does not compare unless it is in brackets: won = (score = 10) *)
+sum         = product { ( "+" | "-" ) product } ;
+product     = minus { ( "*" | "/" | "%" | "of" ) minus } ;
+minus       = "-" minus | postfix ;
+postfix     = atom { "." NAME [ items ] | "(" expr ")" | "[" expr "]" } ;
+                                                        (* bag(1): an item of a list or dictionary; row[0]: of an array *)
+atom        = INT | NUM | TEXT | "true" | "false" | "none" | "null" | "self"
+            | NAME [ items ] | ( "list" | "array" ) items | "[" [ expr { "," expr } [ "," ] ] "]" | ( "dictionary" | "table" ) entries | "(" expr ")" ;
+items       = "(" [ [ "from" ] expr { ( "," | join [ "speed" ] ) expr } [ "," ] ] ")" ;
+join        = "to" | "by" | "at" | "in" | "around" | "from" | "within" ;    (* only the words the function itself defines *)
+entries     = "(" [ expr ":" expr { "," expr ":" expr } [ "," ] ] ")" ;
+
+type        = ( "num" | "decimal" | "int" | "whole" | "bool" | "text" | "vec2" | "vec3" | "actor" | NAME | "(" type ")" ) [ "?" ]
+            | ( "list" | "array" ) ( "of" type | "(" type ")" [ "?" ] )
+            | ( "dictionary" | "table" ) ( "of" type "to" type | "(" type ":" type ")" [ "?" ] ) ;
+
+NAME        = letter_or_underscore { letter_or_underscore | digit } ;   (* not a keyword *)
+INT         = digit { [ "_" ] digit } ;
+NUM         = INT "." INT [ "%" ] | INT "%" ;             (* % right after the number, with no value behind it *)
+TEXT        = '"' { character | escape | "{" expr "}" } '"' ;           (* on one line *)
+escape      = "\n" | "\t" | '\"' | "\\" | "\{" | "\}" | "\u{" hex "}" ;
