@@ -88,6 +88,17 @@
         }
       },
       {
+        "id": "njtkgu9kzl",
+        "kind": "prop",
+        "trail": "# higher = turns faster",
+        "name": "turn",
+        "value": {
+          "id": "n7ck7mheag",
+          "kind": "float",
+          "value": "12.0"
+        }
+      },
+      {
         "id": "nw21gdpqox",
         "kind": "event",
         "lead": [
@@ -157,6 +168,33 @@
             },
             {
               "id": "n4zqhbq5wa",
+              "kind": "int",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ndch5kh28w",
+        "kind": "var",
+        "name": "facing",
+        "value": {
+          "id": "nou3tz9tvr",
+          "kind": "call",
+          "name": "vec3",
+          "args": [
+            {
+              "id": "neb3jta0gb",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "nhplsxpxjr",
+              "kind": "int",
+              "value": "0"
+            },
+            {
+              "id": "ntt7rf3pvq",
               "kind": "int",
               "value": "0"
             }
@@ -739,34 +777,99 @@
                       },
                       "body": [
                         {
-                          "id": "ny6c8xrtk8",
-                          "kind": "do",
-                          "call": {
-                            "id": "n2qu91127t",
+                          "id": "nijvvc7u2b",
+                          "kind": "assign",
+                          "op": "=",
+                          "target": {
+                            "id": "nrhnyodpd6",
+                            "kind": "ref",
+                            "name": "facing"
+                          },
+                          "value": {
+                            "id": "nddz81oms7",
                             "kind": "call",
-                            "name": "look_at",
+                            "name": "smooth_to",
+                            "words": "joined",
                             "args": [
                               {
-                                "id": "n8st38soy2",
-                                "kind": "binary",
-                                "op": "+",
-                                "left": {
-                                  "id": "nx4cewjc6e",
-                                  "kind": "member",
-                                  "object": {
-                                    "id": "n2agv23nqe",
-                                    "kind": "self"
-                                  },
-                                  "name": "pos"
-                                },
-                                "right": {
-                                  "id": "naxy4i7zfz",
-                                  "kind": "ref",
-                                  "name": "wish"
-                                }
+                                "id": "n6nu106zjx",
+                                "kind": "ref",
+                                "name": "facing"
+                              },
+                              {
+                                "id": "naxy4i7zfz",
+                                "kind": "ref",
+                                "name": "wish"
+                              },
+                              {
+                                "id": "nw979mux6b",
+                                "kind": "ref",
+                                "name": "turn"
                               }
                             ]
                           }
+                        },
+                        {
+                          "id": "nf487yrvit",
+                          "kind": "if",
+                          "branches": [
+                            {
+                              "id": "njb8i5pk19",
+                              "kind": "branch",
+                              "cond": {
+                                "id": "nloqwj7nfg",
+                                "kind": "binary",
+                                "op": ">",
+                                "left": {
+                                  "id": "ntqpqzhs6l",
+                                  "kind": "member",
+                                  "object": {
+                                    "id": "nfdz93axj1",
+                                    "kind": "ref",
+                                    "name": "facing"
+                                  },
+                                  "name": "length"
+                                },
+                                "right": {
+                                  "id": "npf1nbb1l7",
+                                  "kind": "float",
+                                  "value": "0.05"
+                                }
+                              },
+                              "body": [
+                                {
+                                  "id": "n269y2k7ci",
+                                  "kind": "do",
+                                  "call": {
+                                    "id": "n5utxni7xt",
+                                    "kind": "call",
+                                    "name": "look_at",
+                                    "args": [
+                                      {
+                                        "id": "n3li71fmxz",
+                                        "kind": "binary",
+                                        "op": "+",
+                                        "left": {
+                                          "id": "nx4cewjc6e",
+                                          "kind": "member",
+                                          "object": {
+                                            "id": "n2agv23nqe",
+                                            "kind": "self"
+                                          },
+                                          "name": "pos"
+                                        },
+                                        "right": {
+                                          "id": "n8999u6ddf",
+                                          "kind": "ref",
+                                          "name": "facing"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }

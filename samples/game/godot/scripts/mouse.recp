@@ -6,12 +6,14 @@ prop dash_speed = 11.0 in 0 to 40
 prop dash_time = 0.16  # seconds
 prop dash_wait = 1.5  # seconds until the next dash
 prop ease = 18.0  # higher = starts and stops faster
+prop turn = 12.0  # higher = turns faster
 
 event dashed()
 
 var playing = false
 var home = vec3(0, 0, 0)
 var velocity = vec3(0, 0, 0)
+var facing = vec3(0, 0, 0)
 var dash_left = 0.0
 var wait_left = 0.0
 
@@ -48,5 +50,7 @@ on tick(dt)
     else
         velocity = smooth_to(velocity to wish * meters(speed) at ease)
         if wish.length > 0
-            look_at(self.pos + wish)
+            facing = smooth_to(facing to wish at turn)
+            if facing.length > 0.05
+                look_at(self.pos + facing)
     move(velocity * dt)
