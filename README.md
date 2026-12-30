@@ -4,9 +4,13 @@
 
 **A scripting language for games, as text and as nodes.** Write a behaviour once and build it to Unreal C++, GDScript or C#.
 
-[![VS Code](https://img.shields.io/badge/install-VS%20Code-0078d4?style=for-the-badge)](docs/manual/en.html#install-vscode)
-[![Godot](https://img.shields.io/badge/install-Godot-478cbf?style=for-the-badge)](docs/manual/en.html#install-godot)
-[![Unreal](https://img.shields.io/badge/install-Unreal-333333?style=for-the-badge)](docs/manual/en.html#install-unreal)
+[![VS Code](https://img.shields.io/badge/install-VS%20Code-0078d4?style=for-the-badge)](https://github.com/notomm/recipe/wiki#visual-studio-code)
+[![Godot](https://img.shields.io/badge/install-Godot-478cbf?style=for-the-badge)](https://github.com/notomm/recipe/wiki#godot)
+[![Unreal](https://img.shields.io/badge/install-Unreal-333333?style=for-the-badge)](https://github.com/notomm/recipe/wiki#unreal-engine)
+
+https://github.com/user-attachments/assets/9bcb1bbf-85ea-487b-b59c-55853b18927e
+
+**[Manual](https://github.com/notomm/recipe/wiki)** · **[Downloads](https://github.com/notomm/recipe/releases)**
 
 <table>
 <tr><th>As text</th><th>As nodes</th></tr>
@@ -38,7 +42,7 @@ Both are the same script: edit either one and the other follows. This works in V
 | 4. VS Code, Godot and Unreal integrations | Done: see the [gate report](docs/gates/milestone-4.md) |
 | 5. A small game written in Recipe | Built, for review: see the [gate report](docs/gates/milestone-5.md) |
 
-## Try it
+## Try it from source
 
 Needs [Node.js](https://nodejs.org) 22.18 or newer.
 
@@ -54,7 +58,7 @@ See your scripts as nodes in the browser: `npm run recipe -- serve --root=sample
 
 `npm run package` makes the VS Code extension, the Godot addon and the Unreal plugin, in `dist-release`.
 
-Build code for your game without them (more in the manual, for [Godot](docs/manual/en.html#godot) and [Unreal](docs/manual/en.html#unreal)):
+Build code for your game without them (more in the manual, for [Godot](https://github.com/notomm/recipe/wiki#building-for-godot) and [Unreal](https://github.com/notomm/recipe/wiki#building-for-unreal)):
 
 ```
 npm run recipe -- build --target=godot  --out=path/to/MyGame/recipe path/to/scripts
@@ -62,7 +66,7 @@ npm run recipe -- build --target=csharp --out=path/to/MyGame/recipe path/to/scri
 npm run recipe -- build --target=unreal --out=path/to/MyGame/Source/MyGame/Recipe path/to/scripts
 ```
 
-- [Manual](docs/manual/en.html) (open it in a browser)
+- [Manual](https://github.com/notomm/recipe/wiki), also as a page for [your own browser](docs/manual/en.html)
 - **[Midnight Snack](samples/game/README.md)**, a small game for Godot and Unreal written in Recipe
 - Samples: [movement](samples/movement/mover.recp), [inventory](samples/inventory/inventory.recp), [enemy chase](samples/chase/chaser.recp)
 - [Checklists](docs/testing/README.md) for VS Code, Godot and Unreal
@@ -71,7 +75,7 @@ npm run recipe -- build --target=unreal --out=path/to/MyGame/Source/MyGame/Recip
 
 ## Part of the Kitchen Suite
 
-Recipe belongs to the [Kitchen Suite](https://github.com/notomm/kitchen-suite), free and open tools for making games: Whisk, Pan, Spatula, Diffuser and Colander. It has its own versions and works without them.
+Recipe belongs to the [Kitchen Suite](https://github.com/notomm/kitchen-suite), free and open tools for making games: Whisk, Pan, Spatula, Diffuser, Ladle and Colander. It has its own versions and works without them.
 
 ## Licence
 
