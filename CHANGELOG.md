@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 (not released)
+## 0.6.0
 
 ### Added
 - Click empty space between the nodes for a menu: type any part of a name, Recipe's or Blueprint's, or a whole line. What most likely comes next is on top, filled in with names that fit, and the menu shows where the node will be connected
