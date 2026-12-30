@@ -1,8 +1,8 @@
 # The name and the logo
 
-The **code** of Recipe is free software under the [MIT licence](LICENSE): use it, change it, share it and sell it. What Recipe **writes for you** belongs to you: see [GENERATED-CODE.md](GENERATED-CODE.md).
+The **code** of Recipe is free software under the [MIT licence](../LICENSE): use it, change it, share it and sell it. What Recipe **writes for you** belongs to you: see [GENERATED-CODE.md](GENERATED-CODE.md).
 
-The **name "Recipe"** for this scripting language and its tools, and the **logo**, the quill in the shape of an R, are a different matter. They tell people that something is the official Recipe, published at github.com/notomm/recipe. The MIT licence does not give permission to use them. This is the same rule as for the other programs of the [Kitchen Suite](https://github.com/notomm/kitchen-suite/blob/main/TRADEMARKS.md).
+The **name "Recipe"** for this scripting language and its tools, and the **logo**, the quill in the shape of an R, are a different matter. They tell people that something is the official Recipe, published at github.com/notomm/recipe. The MIT licence does not give permission to use them. This is the same rule as for the other programs of the [Kitchen Suite](https://github.com/notomm/kitchen-suite/blob/main/docs/TRADEMARKS.md).
 
 **You may**, without asking:
 

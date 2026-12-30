@@ -1,4 +1,4 @@
-<img src="branding/icon-256.png" width="96" alt="">
+<img src="docs/branding/icon-256.png" width="96" alt="">
 
 # Recipe
 
@@ -75,6 +75,6 @@ Recipe belongs to the [Kitchen Suite](https://github.com/notomm/kitchen-suite), 
 
 ## Licence
 
-[MIT](LICENSE). The code Recipe writes for you is yours: see [GENERATED-CODE.md](GENERATED-CODE.md). The name Recipe and the quill logo are not part of the licence: a changed version needs a name and an icon of its own. See [TRADEMARKS.md](TRADEMARKS.md).
+[MIT](LICENSE). The code Recipe writes for you is yours: see [GENERATED-CODE.md](docs/GENERATED-CODE.md). The name Recipe and the quill logo are not part of the licence: a changed version needs a name and an icon of its own. See [TRADEMARKS.md](docs/TRADEMARKS.md).
 
 Large parts of the code, the documentation and the tests were written with generative AI.

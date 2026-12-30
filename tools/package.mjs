@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'di
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
 
 /** The rule for the name and the logo goes along with them. Outside the repository its links need their full address. */
-const policy = readFileSync(join(root, 'TRADEMARKS.md'), 'utf8').replace(/\]\((?!https?:)/g, '](https://github.com/notomm/recipe/blob/main/');
+const policy = readFileSync(join(root, 'docs/TRADEMARKS.md'), 'utf8').replace(/\]\((?!https?:)([^)]+)\)/g, (_, to) => `](${new URL(to, 'https://github.com/notomm/recipe/blob/main/docs/').href})`);
 
 // ---- VS Code
 const code = join(root, 'editors/vscode');

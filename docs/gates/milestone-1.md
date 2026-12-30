@@ -43,7 +43,7 @@ Result: **passed**. Written with AI, from the test runs of 23 December 2026 (Lin
 - No timers or "wait 2 seconds"; use a variable, as `chaser.recp` does.
 - A call written over several lines without a line break right after its opening bracket is joined into one line by the formatter.
 - `recipe build` only says which milestone brings each target.
-- Supported engine versions and the minimum suite version in `suite/recipe-release.json` are placeholders until they have been tried.
+- Supported engine versions and the minimum suite version in `tools/suite/recipe-release.json` are placeholders until they have been tried.
 
 ## Look at it yourself
 

@@ -1,4 +1,0 @@
-{
-  "files": [],
-  "references": [{ "path": "packages/core" }, { "path": "packages/interpreter" }, { "path": "packages/language" }, { "path": "packages/lsp" }, { "path": "editors/vscode" }, { "path": "packages/transpiler-unreal-cpp" }, { "path": "packages/transpiler-gdscript" }, { "path": "packages/transpiler-csharp" }, { "path": "packages/cli" }]
-}
