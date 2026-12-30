@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/get-started.v1.schema.json",
+  "$schema": "../../schema/get-started.v1.schema.json",
   "$comment": "The data behind the Manager's \"Get started with Recipe\" page. Texts are per language; a missing language falls back to English.",
   "format": "recipe-get-started",
   "version": 1,

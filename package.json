@@ -14,9 +14,9 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "tsc -b && node tools/bundle.mjs",
-    "clean": "tsc -b --clean",
-    "lint": "eslint . && node tools/check-repo.mjs",
+    "build": "tsc -b packages && node tools/bundle.mjs",
+    "clean": "tsc -b packages --clean",
+    "lint": "eslint -c tools/eslint.config.js . && node tools/check-repo.mjs",
     "schema": "npm run build && node tools/write-schema.mjs",
     "test": "npm run build && node --test \"packages/*/test/*.test.ts\" \"tests/*.test.ts\"",
     "check": "npm run lint && npm test",

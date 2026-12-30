@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../packages/tsconfig.base.json",
   "compilerOptions": { "rootDir": "src", "outDir": "dist/types", "emitDeclarationOnly": true, "lib": ["ES2023", "DOM"], "types": ["node", "vscode"] },
   "include": ["src"],
   "references": [{ "path": "../../packages/lsp" }]

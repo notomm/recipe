@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/notomm/recipe/main/schema/recipe-release.v1.schema.json",
-  "title": "Recipe release (suite/recipe-release.json)",
+  "title": "Recipe release (tools/suite/recipe-release.json)",
   "type": "object",
   "required": ["format", "version", "release"],
   "additionalProperties": false,

@@ -16,7 +16,7 @@ The mark is an R that is also a quill: people wrote recipes with one, and script
 | `mark.svg` | The bare mark | Inside programs, and wherever an icon is only 16 pixels: tabs, menus, lists of files |
 | `recp.svg`, `recp.ico`, `recp.icns` | The icon of a `.recp` file, like those of `.wsk` and `.pan` | Windows, macOS and Linux, once a program opens these files |
 
-`python3 branding/make-icons.py` makes the others from the three SVG files and copies them into the VS Code extension and the two plugins. `recp.*` comes from `make-file-icons.py` of the suite.
+`python3 docs/branding/make-icons.py` makes the others from the three SVG files and copies them into the VS Code extension and the two plugins. `recp.*` comes from `make-file-icons.py` of the suite.
 
 The accent marks what is chosen or switched on. It is a neighbour of the red of mistakes, so it is never used for a wire, a frame or a place to drop something on; those are white in the Kitchen style.
 

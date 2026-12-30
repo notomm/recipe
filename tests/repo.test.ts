@@ -12,14 +12,14 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const node = (...args: string[]) => { const r = spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' }); assert.equal(r.status, 0, r.stdout + r.stderr); };
 
 test('suite files fit their schemas', () => {
-  for (const [file, schema] of [['suite/recipe-release.json', 'schema/recipe-release.v1.schema.json'], ['suite/get-started.json', 'schema/get-started.v1.schema.json']] as const) {
+  for (const [file, schema] of [['tools/suite/recipe-release.json', 'schema/recipe-release.v1.schema.json'], ['tools/suite/get-started.json', 'schema/get-started.v1.schema.json']] as const) {
     const validate = new Ajv2020({ strict: true, allowUnionTypes: true }).compile(JSON.parse(readRepo(schema)));
     assert.ok(validate(JSON.parse(readRepo(file))), `${file}: ${JSON.stringify(validate.errors)}`);
   }
 });
 test('the icon is the same everywhere', () => {
-  const line = /d="(M97\.37[^"]+)"/.exec(readRepo('branding/icon.svg'))![1]!;
-  for (const f of ['branding/mark.svg', 'branding/recp.svg', 'editors/vscode/media/file.svg', 'plugins/godot/addons/recipe/icon.svg', 'plugins/unreal/Recipe/Resources/Mark.svg', 'packages/node-view/src/page.html', 'packages/cli/src/serve.ts', 'docs/manual/en.html']) assert.ok(readRepo(f).includes(line), f);
+  const line = /d="(M97\.37[^"]+)"/.exec(readRepo('docs/branding/icon.svg'))![1]!;
+  for (const f of ['docs/branding/mark.svg', 'docs/branding/recp.svg', 'editors/vscode/media/file.svg', 'plugins/godot/addons/recipe/icon.svg', 'plugins/unreal/Recipe/Resources/Mark.svg', 'packages/node-view/src/page.html', 'packages/cli/src/serve.ts', 'docs/manual/en.html']) assert.ok(readRepo(f).includes(line), f);
 });
 test('sample sidecars and layout are up to date', () => { node('packages/cli/dist/main.js', 'sync', '--check', 'samples'); node('packages/cli/dist/main.js', 'format', '--check', 'samples'); });
 test('the sample game is what its scripts and its plan make', () => node('tools/build-game.mjs', '--check'));

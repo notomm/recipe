@@ -195,8 +195,8 @@ editors/vscode                  VS Code extension notomm.recipe
 plugins/godot/addons/recipe     Godot addon
 plugins/unreal/Recipe           Recipe.uplugin
 schema/                         JSON Schemas of every file format
-suite/recipe-release.json       what a release contains, for suite-manifest.json
-suite/get-started.json          the Manager's "Get started with Recipe" page
+tools/suite/recipe-release.json what a release contains, for suite-manifest.json
+tools/suite/get-started.json    the Manager's "Get started with Recipe" page
 docs/manual/en.html             the manual and installer guide
 docs/design, docs/testing, docs/gates
 samples/                        movement, inventory, chase; the game in Milestone 5

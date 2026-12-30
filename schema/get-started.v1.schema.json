@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/notomm/recipe/main/schema/get-started.v1.schema.json",
-  "title": "Get started with Recipe (suite/get-started.json)",
+  "title": "Get started with Recipe (tools/suite/get-started.json)",
   "type": "object",
   "required": ["format", "version", "title", "intro", "guide", "targets"],
   "additionalProperties": false,

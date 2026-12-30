@@ -54,7 +54,7 @@ Then the checklists, 5 to 10 minutes each: [VS Code](../testing/vscode.md), [God
 - The Unreal plugin zip for a release has to be made on a PC with Unreal: `tools\unreal-plugin-build.ps1`. Until then there is a *source* zip, which Unreal compiles when the project opens.
 - The command line zips need Node.js.
 - Nodes arrange themselves; placing them by hand is still open.
-- The Kitchen Suite Manager does not know Recipe yet; its data is in [`suite/`](../../suite/recipe-release.json).
+- The Kitchen Suite Manager does not know Recipe yet; its data is in [`tools/suite/`](../../tools/suite/recipe-release.json).
 
 ## Next
 

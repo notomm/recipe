@@ -2,13 +2,13 @@
 # SPDX-FileCopyrightText: 2026 the Kitchen Suite contributors
 # SPDX-License-Identifier: MIT
 """Makes every icon of Recipe from the three masters in this folder, and puts each where it is used.
-Run it after changing a master:  python3 branding/make-icons.py
+Run it after changing a master:  python3 docs/branding/make-icons.py
 Needs rsvg-convert (librsvg) and Pillow."""
 import io, pathlib, subprocess
 from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parent.parent
 WINDOWS = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 
 
