@@ -11,7 +11,8 @@ const root = new URL('../../', import.meta.url);
 export const samplePaths: string[] = readdirSync(new URL('samples/', root), { recursive: true, encoding: 'utf8' })
   .map((p) => p.replaceAll('\\', '/')).filter((p) => p.endsWith('.recp')).sort();
 /** Files are read with \n line ends, whatever Git did on Windows. */
-export const readRepo = (path: string): string => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n');
+/** A file of the repository: docs/, schema/ and the README are next to the code's folder, everything else is in it. */
+export const readRepo = (path: string): string => readFileSync(new URL(/^(docs|schema)\/|^README\.md$/.test(path) ? `../${path}` : path, root), 'utf8').replaceAll('\r\n', '\n');
 export const sample = (path: string): string => readRepo(`samples/${path}`);
 
 /** Loads a document the way a file is loaded, and fails the test if it is refused. */

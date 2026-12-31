@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schema/recipe-release.v1.schema.json",
+  "$schema": "../../../schema/recipe-release.v1.schema.json",
   "$comment": "EXAMPLE: nothing has been released yet. The release script fills in the date and the checksums. The suite's suite-manifest.json copies \"release\" into its Recipe entry.",
   "format": "recipe-release",
   "version": 1,

@@ -15,15 +15,15 @@ It finds every installed Unreal Engine 5, writes C++ for the samples and the con
 
 ## Built
 
-- [The C++ generator](../../packages/transpiler-unreal-cpp/README.md): one `UActorComponent` for each script. All of the language so far is covered
-- [`RecipePrelude.h`](../../packages/transpiler-unreal-cpp/prelude/RecipePrelude.h), written by hand
+- [The C++ generator](../../code/packages/transpiler-unreal-cpp/README.md): one `UActorComponent` for each script. All of the language so far is covered
+- [`RecipePrelude.h`](../../code/packages/transpiler-unreal-cpp/prelude/RecipePrelude.h), written by hand
 - `recipe build --target=unreal`, with protection for files changed by hand
-- [The fixture project](../../tests/unreal-fixture/README.md) and [the compile script](../../tools/unreal-compile-check.ps1)
+- [The fixture project](../../code/tests/unreal-fixture/README.md) and [the compile script](../../code/tools/unreal-compile-check.ps1)
 - [Manual section](../manual/en.html#unreal)
 
 ## What it looks like
 
-From [mover.recp](../../samples/movement/mover.recp):
+From [mover.recp](../../code/samples/movement/mover.recp):
 
 ```
 on press "jump"
@@ -32,7 +32,7 @@ on press "jump"
         on_floor = false
 ```
 
-The first line inside it, in [mover.recp.ir.json](../../samples/movement/mover.recp.ir.json), without its position in the node view:
+The first line inside it, in [mover.recp.ir.json](../../code/samples/movement/mover.recp.ir.json), without its position in the node view:
 
 ```json
 {
@@ -59,7 +59,7 @@ The first line inside it, in [mover.recp.ir.json](../../samples/movement/mover.r
 }
 ```
 
-In [MoverRecipe.cpp](../../tests/golden/unreal/MoverRecipe.cpp):
+In [MoverRecipe.cpp](../../code/tests/golden/unreal/MoverRecipe.cpp):
 
 ```cpp
 // @recipe-node: nafqx5au91
@@ -73,7 +73,7 @@ void UMoverRecipe::RecipePressJump()
 }
 ```
 
-All generated files: [tests/golden/unreal](../../tests/golden/unreal).
+All generated files: [tests/golden/unreal](../../code/tests/golden/unreal).
 
 ## Tested here
 

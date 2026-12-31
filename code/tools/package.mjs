@@ -13,17 +13,17 @@ const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'di
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
 
 /** The rule for the name and the logo goes along with them. Outside the repository its links need their full address. */
-const policy = readFileSync(join(root, 'docs/TRADEMARKS.md'), 'utf8').replace(/\]\((?!https?:)([^)]+)\)/g, (_, to) => `](${new URL(to, 'https://github.com/notomm/recipe/blob/main/docs/').href})`);
+const policy = readFileSync(join(root, '../docs/TRADEMARKS.md'), 'utf8').replace(/\]\((?!https?:)([^)]+)\)/g, (_, to) => `](${new URL(to, 'https://github.com/notomm/recipe/blob/main/docs/').href})`);
 
 // ---- VS Code
 const code = join(root, 'editors/vscode');
-for (const f of ['LICENSE', 'CHANGELOG.md']) copyFileSync(join(root, f), join(code, f));
+for (const [f, from] of [['LICENSE', '../LICENSE'], ['CHANGELOG.md', '../docs/CHANGELOG.md']]) copyFileSync(join(root, from), join(code, f));
 writeFileSync(join(code, 'TRADEMARKS.md'), policy);
 const r = spawnSync(process.execPath, [join(root, 'node_modules/@vscode/vsce/vsce'), 'package', '--no-dependencies', '--out', join(out, `recipe-vscode-${version}.vsix`)], { cwd: code, stdio: 'inherit' });
 if (r.status !== 0) process.exit(1);
 
 // ---- The command, the Godot addon and the Unreal plugin, all with the compiler in one file
-const stage = join(out, 'stage'), cli = join(root, 'packages/cli/dist/recipe.mjs'), licence = join(root, 'LICENSE');
+const stage = join(out, 'stage'), cli = join(root, 'packages/cli/dist/recipe.mjs'), licence = join(root, '../LICENSE');
 /** Zips folders of the stage under the names they have there. */
 function zip(name, folders) {
   const files = {};
@@ -42,9 +42,9 @@ zip(`recipe-unreal-plugin-${version}-source.zip`, ['Recipe']);
 
 // The sample game with the addon and the plugin in place, ready to change.
 put(join(root, 'samples/game/README.md'), 'MidnightSnack/README.md'); put(join(root, 'samples/game/CREDITS.md'), 'MidnightSnack/CREDITS.md'); put(licence, 'MidnightSnack/LICENSE');
-put(join(root, 'docs/images/game.png'), 'MidnightSnack/game.png');
+put(join(root, '../docs/images/game.png'), 'MidnightSnack/game.png');
 const readme = join(stage, 'MidnightSnack/README.md');
-writeFileSync(readme, readFileSync(readme, 'utf8').replace('../../docs/images/', '').replace(/\]\(scripts\//g, '](godot/scripts/').replace(/- \*\*In this repository:.*\n/, ''));
+writeFileSync(readme, readFileSync(readme, 'utf8').replace('../../../docs/images/', '').replace(/\]\(scripts\//g, '](godot/scripts/').replace(/- \*\*In this repository:.*\n/, ''));
 writeFileSync(join(stage, 'MidnightSnack/CREDITS.md'), readFileSync(join(stage, 'MidnightSnack/CREDITS.md'), 'utf8').replace('[`tools/build-game.mjs`](../../tools/build-game.mjs)', 'a program in the Recipe repository'));
 const own = (p) => !/[\\/](\.godot|Binaries|Intermediate|Saved|DerivedDataCache|\.vs)([\\/]|$)|\.(uid|import|sln)$/.test(p);
 for (const engine of ['godot', 'unreal']) cpSync(join(root, 'samples/game', engine), join(stage, 'MidnightSnack', engine), { recursive: true, filter: own });

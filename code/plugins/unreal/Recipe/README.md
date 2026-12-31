@@ -2,7 +2,7 @@
 
 Write game scripts as text or as nodes inside Unreal. Every `.recp` file becomes a C++ component that you add to an actor or Blueprint.
 
-Needs a C++ project, the C++ tools of Visual Studio, and [Node.js](https://nodejs.org) 22 or newer. How to install and use it: [manual](../../../docs/manual/en.html#install-unreal).
+Needs a C++ project, the C++ tools of Visual Studio, and [Node.js](https://nodejs.org) 22 or newer. How to install and use it: [manual](../../../../docs/manual/en.html#install-unreal).
 
 | In the *Recipe* menu of the toolbar | |
 |---|---|

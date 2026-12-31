@@ -10,7 +10,7 @@ const { files, diagnostics } = generateGodot(check(source).doc, { file: 'mover.r
 // files: { className: 'MoverRecipe', fileName: 'mover_recipe.gd', source }, or null when there are errors
 ```
 
-Most people use [`recipe build`](../../docs/manual/en.html#godot) instead.
+Most people use [`recipe build`](../../../docs/manual/en.html#godot) instead.
 
 - `prelude/recipe_prelude.gd` is written by hand and copied next to the generated files. When generated code needs something new from it, raise `VERSION` there and `PRELUDE_VERSION` in `src/generate.ts`.
 - [Golden files](../../tests/golden/godot) show the output for the samples. After a change on purpose: `RECIPE_UPDATE_GOLDEN=1 npm test`, then read the difference.

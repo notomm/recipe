@@ -10,7 +10,7 @@ const { files, diagnostics } = generateUnreal(check(source).doc, { module: 'MyGa
 // files: { className: 'UMoverRecipe', baseName: 'MoverRecipe', header, source }, or null when there are errors
 ```
 
-Most people use [`recipe build`](../../docs/manual/en.html#unreal) instead.
+Most people use [`recipe build`](../../../docs/manual/en.html#unreal) instead.
 
 - `prelude/RecipePrelude.h` is written by hand and copied next to the generated files. When generated code needs something new from it, raise `RECIPE_PRELUDE_VERSION` there and `PRELUDE_VERSION` in `src/generate.ts`.
 - [Golden files](../../tests/golden/unreal) show the output for the samples. After a change on purpose: `RECIPE_UPDATE_GOLDEN=1 npm test`, then read the difference.

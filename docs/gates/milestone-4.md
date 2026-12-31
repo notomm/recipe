@@ -17,10 +17,10 @@ Then the checklists, 5 to 10 minutes each: [VS Code](../testing/vscode.md), [God
 
 ## Built
 
-- [VS Code extension](../../editors/vscode/README.md), with its [language server](../../packages/lsp/README.md)
-- [Godot addon](../../plugins/godot/addons/recipe/README.md)
-- [Unreal plugin](../../plugins/unreal/Recipe/README.md)
-- [The node view](../../packages/node-view/README.md) as one component, and the [editor help](../../packages/language/README.md) all three share: colours, indentation, suggestions, call help
+- [VS Code extension](../../code/editors/vscode/README.md), with its [language server](../../code/packages/lsp/README.md)
+- [Godot addon](../../code/plugins/godot/addons/recipe/README.md)
+- [Unreal plugin](../../code/plugins/unreal/Recipe/README.md)
+- [The node view](../../code/packages/node-view/README.md) as one component, and the [editor help](../../code/packages/language/README.md) all three share: colours, indentation, suggestions, call help
 - `recipe serve`: the compiler in the background for Godot and Unreal, and the nodes in a web browser
 - `npm run package`: extension, addon, plugin, command line and their checksums
 - [Manual: installing](../manual/en.html#install)
@@ -54,7 +54,7 @@ Then the checklists, 5 to 10 minutes each: [VS Code](../testing/vscode.md), [God
 - The Unreal plugin zip for a release has to be made on a PC with Unreal: `tools\unreal-plugin-build.ps1`. Until then there is a *source* zip, which Unreal compiles when the project opens.
 - The command line zips need Node.js.
 - Nodes arrange themselves; placing them by hand is still open.
-- The Kitchen Suite Manager does not know Recipe yet; its data is in [`tools/suite/`](../../tools/suite/recipe-release.json).
+- The Kitchen Suite Manager does not know Recipe yet; its data is in [`tools/suite/`](../../code/tools/suite/recipe-release.json).
 
 ## Next
 

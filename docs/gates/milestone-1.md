@@ -8,10 +8,10 @@ Result: **passed**. Written with AI, from the test runs of 23 December 2026 (Lin
 - 99 numbered messages in a table that can be translated, with a place, a node and often a fix
 - The sidecar `*.recp.ir.json`: [JSON Schema](../../schema/recipe-ir.v1.schema.json), strict reader, IDs that survive text edits, migration rule
 - The node graph as data (`toGraph` / `fromGraph`); the visual editor itself is Milestone 4
-- [Builder API 1.0.0](../../packages/core/README.md)
+- [Builder API 1.0.0](../../code/packages/core/README.md)
 - The reference interpreter, with Godot and Unreal axes
 - `recipe check`, `recipe format`, `recipe sync`
-- Three samples: [movement](../../samples/movement/mover.recp), [inventory](../../samples/inventory/inventory.recp), [chase](../../samples/chase/chaser.recp), each with its `.recp.ir.json`
+- Three samples: [movement](../../code/samples/movement/mover.recp), [inventory](../../code/samples/inventory/inventory.recp), [chase](../../code/samples/chase/chaser.recp), each with its `.recp.ir.json`
 - Repository layout, suite files with schemas, CI, and the [design proposal](../design/proposal.md)
 
 ## Tested

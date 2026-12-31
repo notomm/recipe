@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 the Kitchen Suite contributors
 # SPDX-License-Identifier: MIT
 
-# Actions ▸ Release ▸ Run workflow: checks everything, makes the downloads, and publishes the version in package.json with its tag.
+# Actions ▸ Release ▸ Run workflow: checks everything, makes the downloads, and publishes the version in code/package.json with its tag.
 name: Release
 
 on:
@@ -9,6 +9,10 @@ on:
 
 permissions:
   contents: write
+
+defaults:
+  run:
+    working-directory: code
 
 jobs:
   release:
@@ -18,12 +22,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: npm }
+        with: { node-version: 24, cache: npm, cache-dependency-path: code/package-lock.json }
       - name: Read the version
         run: |
           V=$(node -p "require('./package.json').version"); echo "V=$V" >> "$GITHUB_ENV"
           if gh release view "v$V" > /dev/null 2>&1; then echo "::error::Version $V is already released. Raise it first."; exit 1; fi
-          grep -q "^## $V\$" CHANGELOG.md || { echo "::error::CHANGELOG.md has no \"## $V\"."; exit 1; }
+          grep -q "^## $V\$" ../docs/CHANGELOG.md || { echo "::error::docs/CHANGELOG.md has no \"## $V\"."; exit 1; }
       - run: npm ci
       - run: npm run check
       - run: npm run package
@@ -34,7 +38,7 @@ jobs:
             printf '| VS Code | `recipe-vscode-%s.vsix` |\n| Godot | `recipe-godot-addon-%s.zip` |\n| Unreal Engine | `recipe-unreal-plugin-%s-source.zip` |\n' "$V" "$V" "$V"
             printf '| The sample game | `recipe-sample-game-%s.zip` |\n| Command line | `recipe-cli-%s-…zip` |\n\n' "$V" "$V"
             printf 'How to install each one: [the manual](https://github.com/notomm/recipe/wiki#getting-started).\n\n'
-            awk -v h="## $V" '$0 == h {f=1; next} f && /^## / {exit} f' CHANGELOG.md
+            awk -v h="## $V" '$0 == h {f=1; next} f && /^## / {exit} f' ../docs/CHANGELOG.md
           } > notes.md
           cat notes.md
       - name: Publish the release
