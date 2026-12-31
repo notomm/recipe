@@ -118,7 +118,7 @@ Turret.recp.ir.json   the same tree + node IDs + node positions   (kept by the t
 - **Lossless means:** IR → text → IR gives an identical document, IDs and positions included, when the sidecar is there. Without it, everything but IDs and positions. The first formatting of hand-typed text tidies spaces and collapses several blank lines into one.
 - **Versions:** a change of shape adds 1 to `version`, adds one step to `migrations` in `codec.ts`, keeps the old schema file, and adds a file of the old version to the tests. Newer files are refused with a clear message.
 
-A piece of a real one (from [`mover.recp.ir.json`](../../samples/movement/mover.recp.ir.json)), for `rise = 0`:
+A piece of a real one (from [`mover.recp.ir.json`](../../code/samples/movement/mover.recp.ir.json)), for `rise = 0`:
 
 ```json
 {
@@ -134,7 +134,7 @@ The **node view** gets a third form, a flat list of nodes and wires (`toGraph` /
 
 ## 5. Unreal: component and prelude (built in Milestone 2)
 
-One script becomes one `UActorComponent` subclass: `script Mover` becomes `UMoverRecipe` in `MoverRecipe.h` and `MoverRecipe.cpp`. The ending keeps it apart from classes you or Unreal already have. See the real output for the samples in [tests/golden/unreal](../../tests/golden/unreal).
+One script becomes one `UActorComponent` subclass: `script Mover` becomes `UMoverRecipe` in `MoverRecipe.h` and `MoverRecipe.cpp`. The ending keeps it apart from classes you or Unreal already have. See the real output for the samples in [tests/golden/unreal](../../code/tests/golden/unreal).
 
 | Recipe | C++ |
 |---|---|
@@ -150,7 +150,7 @@ One script becomes one `UActorComponent` subclass: `script Mover` becomes `UMove
 
 ### Godot: a node and a prelude (built in Milestone 3)
 
-One script becomes one `Node`: `script Mover` becomes `MoverRecipe`, in `mover_recipe.gd` or `MoverRecipe.cs`. It acts on the 3D node above it, so a character can have several. See the real output in [tests/golden/godot](../../tests/golden/godot) and [tests/golden/csharp](../../tests/golden/csharp).
+One script becomes one `Node`: `script Mover` becomes `MoverRecipe`, in `mover_recipe.gd` or `MoverRecipe.cs`. It acts on the 3D node above it, so a character can have several. See the real output in [tests/golden/godot](../../code/tests/golden/godot) and [tests/golden/csharp](../../code/tests/golden/csharp).
 
 | Recipe | GDScript | C# |
 |---|---|---|

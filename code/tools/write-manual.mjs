@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { CONSTANTS, en, EVENTS, FUNCTIONS, MEMBERS, messageOf, METHODS, signatureText, sigTypeText } from '../packages/core/dist/index.js';
 
-const url = new URL('../docs/manual/en.html', import.meta.url);
+const url = new URL('../../docs/manual/en.html', import.meta.url);
 const html = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const rows = (head, list) => `<table><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>\n${list.map((r) => `<tr>${r.map((c, i) => `<td>${i === 0 ? `<code>${html(c)}</code>` : html(c)}</td>`).join('')}</tr>`).join('\n')}</table>`;
 

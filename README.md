@@ -47,6 +47,7 @@ Both are the same script: edit either one and the other follows. This works in V
 Needs [Node.js](https://nodejs.org) 22.18 or newer.
 
 ```
+cd code
 npm install
 npm test
 npm run recipe -- check samples
@@ -67,11 +68,11 @@ npm run recipe -- build --target=unreal --out=path/to/MyGame/Source/MyGame/Recip
 ```
 
 - [Manual](https://github.com/notomm/recipe/wiki), also as a page for [your own browser](docs/manual/en.html)
-- **[Midnight Snack](samples/game/README.md)**, a small game for Godot and Unreal written in Recipe
-- Samples: [movement](samples/movement/mover.recp), [inventory](samples/inventory/inventory.recp), [enemy chase](samples/chase/chaser.recp)
+- **[Midnight Snack](code/samples/game/README.md)**, a small game for Godot and Unreal written in Recipe
+- Samples: [movement](code/samples/movement/mover.recp), [inventory](code/samples/inventory/inventory.recp), [enemy chase](code/samples/chase/chaser.recp)
 - [Checklists](docs/testing/README.md) for VS Code, Godot and Unreal
 - [Design proposal](docs/design/proposal.md) and [grammar](docs/design/grammar.ebnf)
-- [Builder API](packages/core/README.md), for programs that write Recipe scripts
+- [Builder API](code/packages/core/README.md), for programs that write Recipe scripts
 
 ## Part of the Kitchen Suite
 

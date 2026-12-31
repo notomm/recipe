@@ -10,7 +10,7 @@ const { files, diagnostics } = generateCSharp(check(source).doc, { file: 'mover.
 // files: { className: 'MoverRecipe', fileName: 'MoverRecipe.cs', source }, or null when there are errors
 ```
 
-Most people use [`recipe build`](../../docs/manual/en.html#godot) instead.
+Most people use [`recipe build`](../../../docs/manual/en.html#godot) instead.
 
 - `prelude/RecipePrelude.cs` is written by hand and copied next to the generated files. When generated code needs something new from it, raise `Version` there and `PRELUDE_VERSION` in `src/generate.ts`.
 - [Golden files](../../tests/golden/csharp) show the output for the samples. After a change on purpose: `RECIPE_UPDATE_GOLDEN=1 npm test`, then read the difference.

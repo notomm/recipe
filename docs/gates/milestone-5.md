@@ -17,7 +17,7 @@ Then the [checklist](../testing/game.md), about 10 minutes.
 
 ## Built
 
-- [Midnight Snack](../../samples/game/README.md): five scripts, the same for both engines, with a title, score, lives, winning, losing and starting again
+- [Midnight Snack](../../code/samples/game/README.md): five scripts, the same for both engines, with a title, score, lives, winning, losing and starting again
 - Three functions the game needed: `set_text`, `set_visible`, `restart_level`. They work in GDScript, C# and Unreal C++
 - `npm run game` makes both projects from the scripts and a plan of the kitchen
 - The Unreal style of the nodes in Godot, drawn again to match the other editors

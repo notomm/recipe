@@ -2,7 +2,7 @@
 
 A small game with everything it does written in Recipe. You are a mouse in a dark kitchen: eat all the cheese, keep away from two cats that find their way around the furniture, then run back to your hole. The cats get a little faster with every piece you eat.
 
-![The kitchen](../../docs/images/game.png)
+![The kitchen](../../../docs/images/game.png)
 
 | Keys | |
 |---|---|

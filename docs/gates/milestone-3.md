@@ -22,8 +22,8 @@ powershell -ExecutionPolicy Bypass -File tools\unreal-compile-check.ps1
 
 ## Built
 
-- [The GDScript generator](../../packages/transpiler-gdscript/README.md) and [its prelude](../../packages/transpiler-gdscript/prelude/recipe_prelude.gd): typed code, Godot 4.4 and newer
-- [The C# generator](../../packages/transpiler-csharp/README.md) and [its prelude](../../packages/transpiler-csharp/prelude/RecipePrelude.cs), for Godot 4 .NET
+- [The GDScript generator](../../code/packages/transpiler-gdscript/README.md) and [its prelude](../../code/packages/transpiler-gdscript/prelude/recipe_prelude.gd): typed code, Godot 4.4 and newer
+- [The C# generator](../../code/packages/transpiler-csharp/README.md) and [its prelude](../../code/packages/transpiler-csharp/prelude/RecipePrelude.cs), for Godot 4 .NET
 - `recipe build --target=godot` and `--target=csharp`, with the same protection for files changed by hand
 - Scripts that listen to each other, in all three targets and in the node view: `on Coin.scored(points, who)`
 - Start, tick, end, press, release and overlap work in all three targets
@@ -31,7 +31,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal-compile-check.ps1
 
 ## What it looks like
 
-From [mover.recp](../../samples/movement/mover.recp):
+From [mover.recp](../../code/samples/movement/mover.recp):
 
 ```
 on press "jump"
@@ -40,7 +40,7 @@ on press "jump"
         on_floor = false
 ```
 
-The first line inside it, in [mover.recp.ir.json](../../samples/movement/mover.recp.ir.json), without its position in the node view:
+The first line inside it, in [mover.recp.ir.json](../../code/samples/movement/mover.recp.ir.json), without its position in the node view:
 
 ```json
 {
@@ -96,9 +96,9 @@ All three samples in full:
 
 | Sample | GDScript | C# | Unreal C++ |
 |---|---|---|---|
-| [Movement](../../samples/movement/mover.recp) | [mover_recipe.gd](../../tests/golden/godot/mover_recipe.gd) | [MoverRecipe.cs](../../tests/golden/csharp/MoverRecipe.cs) | [.h](../../tests/golden/unreal/MoverRecipe.h) [.cpp](../../tests/golden/unreal/MoverRecipe.cpp) |
-| [Inventory](../../samples/inventory/inventory.recp) | [inventory_recipe.gd](../../tests/golden/godot/inventory_recipe.gd) | [InventoryRecipe.cs](../../tests/golden/csharp/InventoryRecipe.cs) | [.h](../../tests/golden/unreal/InventoryRecipe.h) [.cpp](../../tests/golden/unreal/InventoryRecipe.cpp) |
-| [Enemy chase](../../samples/chase/chaser.recp) | [chaser_recipe.gd](../../tests/golden/godot/chaser_recipe.gd) | [ChaserRecipe.cs](../../tests/golden/csharp/ChaserRecipe.cs) | [.h](../../tests/golden/unreal/ChaserRecipe.h) [.cpp](../../tests/golden/unreal/ChaserRecipe.cpp) |
+| [Movement](../../code/samples/movement/mover.recp) | [mover_recipe.gd](../../code/tests/golden/godot/mover_recipe.gd) | [MoverRecipe.cs](../../code/tests/golden/csharp/MoverRecipe.cs) | [.h](../../code/tests/golden/unreal/MoverRecipe.h) [.cpp](../../code/tests/golden/unreal/MoverRecipe.cpp) |
+| [Inventory](../../code/samples/inventory/inventory.recp) | [inventory_recipe.gd](../../code/tests/golden/godot/inventory_recipe.gd) | [InventoryRecipe.cs](../../code/tests/golden/csharp/InventoryRecipe.cs) | [.h](../../code/tests/golden/unreal/InventoryRecipe.h) [.cpp](../../code/tests/golden/unreal/InventoryRecipe.cpp) |
+| [Enemy chase](../../code/samples/chase/chaser.recp) | [chaser_recipe.gd](../../code/tests/golden/godot/chaser_recipe.gd) | [ChaserRecipe.cs](../../code/tests/golden/csharp/ChaserRecipe.cs) | [.h](../../code/tests/golden/unreal/ChaserRecipe.h) [.cpp](../../code/tests/golden/unreal/ChaserRecipe.cpp) |
 
 ## Tested here
 
